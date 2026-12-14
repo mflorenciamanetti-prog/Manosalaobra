@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#185FA5">
+<title>Portal de asociados · Manos a la Obra</title>
+<link rel="icon" href="../assets/logo-coop.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#185FA5;--navy:#1F2D3D;--celeste:#5AA9E6;--soft:#EAF2FB;--line:#E3E8EF;--muted:#4A5868;--bg:#F3F6FA;--ok:#1E6B42;--okbg:#E3F3EA;--warn:#C0620A;--warnbg:#FFF6E8;--err:#9B2C2C}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--navy);font-size:15px}
+button,input{font:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden}
+.app::after{content:'';position:fixed;right:-90px;bottom:70px;width:300px;height:300px;background:url(../assets/logo-coop.png) no-repeat center/contain;opacity:.04;pointer-events:none;z-index:-1}
+.top{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 28px) 20px 22px;border-radius:0 0 24px 24px;position:relative;overflow:hidden}
+.top img.m{position:absolute;right:-40px;top:-30px;width:180px;opacity:.1;filter:brightness(0) invert(1)}
+.top small{opacity:.85;font-size:14px}
+.top h1{margin:2px 0 0;font-size:24px}
+.cont{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1;padding-bottom:96px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(31,45,61,.06)}
+.card.osc{background:var(--navy);color:#fff;border:0;box-shadow:0 8px 20px rgba(31,45,61,.18)}
+.et{font-size:13px;font-weight:600;color:var(--muted)}
+.osc .et{color:#AFC4DA}
+.monto{font-size:28px;font-weight:700;margin:4px 0}
+.link{color:#8CC4F2;font-weight:600;font-size:14px}
+.sec{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:6px 2px 0}
+.fila{display:flex;gap:12px;align-items:center}
+.ico{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--soft);color:var(--blue)}
+.ico.w{background:var(--warnbg);color:var(--warn)}
+.chica{font-size:13px;color:var(--muted)}
+.vacio{text-align:center;color:var(--muted);padding:24px 8px;font-size:14px}
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 10px);z-index:5}
+nav.tabs button{background:none;border:0;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer}
+nav.tabs button.on{color:var(--blue);font-weight:700}
+.btn{height:50px;border-radius:14px;border:0;background:var(--blue);color:#fff;font-weight:700;font-size:16px;width:100%;cursor:pointer}
+.btn.sec2{background:#fff;color:var(--navy);border:1px solid #C9D3DF;font-weight:600}
+.btn:disabled{opacity:.5}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
+label.f input{height:52px;border:1px solid #C9D3DF;border-radius:12px;padding:0 14px;font-size:20px;color:var(--navy);letter-spacing:.04em;background:#fff}
+input:focus{outline:2px solid var(--celeste);outline-offset:1px;border-color:var(--blue)}
+.puntos{display:flex;gap:14px;justify-content:center;padding:8px 0}
+.puntos span{width:16px;height:16px;border-radius:8px;border:2px solid #9FB3C8}
+.puntos span.on{background:var(--blue);border-color:var(--blue)}
+.tecl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tecl button{height:58px;border-radius:14px;border:1px solid #DCE4EE;background:#fff;font-size:24px;font-weight:600;color:var(--navy);cursor:pointer}
+.tecl button:active{background:var(--soft)}
+.err{background:#FBEAEA;color:var(--err);border-radius:12px;padding:10px 14px;font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chips button{flex:none;height:40px;padding:0 14px;border-radius:20px;border:1px solid #C9D3DF;background:#fff;font-size:14px;cursor:pointer}
+.chips button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.rc{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(31,45,61,.06)}
+.rc-top{background:var(--navy);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rc-top b{font-size:16px}.rc-top small{display:block;color:#AFC4DA;font-size:12px;margin-top:2px}
+.rc-t{width:100%;border-collapse:collapse;font-size:14px}
+.rc-t th{background:#F3F6FA;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:7px 12px;text-align:right}
+.rc-t th:first-child,.rc-t td:first-child{text-align:left}
+.rc-t td{padding:8px 12px;border-bottom:1px solid #EEF1F5;text-align:right;white-space:nowrap}
+.rc-t td:first-child{white-space:normal}
+.rc-t tfoot td{font-weight:700;border-bottom:0}
+.rc-neto{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:#fff;padding:12px 16px;font-weight:700}
+.rc-neto span:last-child{font-size:20px}
+.dato{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EEF1F5;font-size:15px}
+.dato:last-child{border-bottom:0}.dato span{color:var(--muted)}
+.talles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.talles div{background:var(--soft);border-radius:10px;padding:8px 2px}.talles b{display:block;font-size:16px}.talles span{font-size:11px;color:var(--muted)}
+a.doc{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--navy)}
+#cargando{position:fixed;inset:0;background:rgba(243,246,250,.7);display:none;align-items:center;justify-content:center;z-index:20;font-weight:600;color:var(--muted)}
+@media print{nav.tabs,.top,.noimp,.app::after{display:none!important}.cont{padding:0}.rc{box-shadow:none;border:1px solid #999}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="cargando">Cargando…</div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwBgaN3qEEPQWzWo2onpHCXlEHKE7HsbA-KxL8-CEWeGChe_O3bCPQ2UbaL7HF1LNLf/exec';
+const S = { token: null, d: null, tab: 'inicio', recibo: 0, dni: '', pin: '' };
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pesos = n => '$' + Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const perTxt = p => MESES[+p.slice(5, 7) - 1] + ' ' + p.slice(0, 4);
+const perCorto = p => MESES[+p.slice(5, 7) - 1].slice(0, 3) + ' ' + p.slice(2, 4);
+const ico = {
+  casa: '<path d="M3 11 12 4l9 7v9H5v-9"/>', recibo: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  yo: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>',
+  torta: '<rect x="3" y="10" width="18" height="11" rx="2"/><path d="M3 15h18M8 10V7M12 10V6M16 10V7"/>',
+  medalla: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>', aviso: '<path d="M4 15V9l12-5v16L4 15z"/><path d="M16 9h3v6h-3"/>',
+  atras: '<path d="M15 5l-7 7 7 7"/>', bajar: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'
+};
+const svg = (k, s) => '<svg aria-hidden="true" width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ico[k] + '</svg>';
+
+function guardar(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function cargando(v) { $('#cargando').style.display = v ? 'flex' : 'none'; }
+
+async function api(accion, extra) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ accion: accion, token: S.token }, extra || {})) });
+  const j = await r.json();
+  if (!j.ok) {
+    if (j.error === 'SESION') { salir(true); throw new Error('Tu sesión venció. Ingresá de nuevo.'); }
+    throw new Error(j.error);
+  }
+  return j;
+}
+
+/* ---------- INGRESO ---------- */
+function vistaLogin(error) {
+  S.pin = '';
+  $('#app').innerHTML =
+    '<div class="top" style="padding-bottom:28px"><img class="m" src="../assets/logo-coop.png" alt="">' +
+    '<img src="../assets/logo-coop.png" alt="" style="width:60px;height:60px;object-fit:contain;filter:brightness(0) invert(1);margin-bottom:8px">' +
+    '<small style="display:block;letter-spacing:.06em;text-transform:uppercase;font-size:12px">Cooperativa de trabajo</small><h1>Manos a la Obra</h1><small>Portal de asociados</small></div>' +
+    '<div class="cont" style="padding-bottom:24px">' +
+    (error ? '<div class="err" role="alert">' + esc(error) + '</div>' : '') +
+    '<label class="f">Tu DNI<input id="dni" inputmode="numeric" autocomplete="username" placeholder="Sin puntos" value="' + esc(S.dni) + '"></label>' +
+    '<div class="et">Tu PIN</div><div class="puntos" id="puntos" aria-label="PIN">' + '<span></span>'.repeat(4) + '</div>' +
+    '<div class="tecl">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : '<button data-k="' + k + '"' + (k === '⌫' ? ' aria-label="Borrar"' : '') + '>' + k + '</button>').join('') + '</div>' +
+    '<div class="chica" style="text-align:center;margin-top:8px">¿No tenés PIN o te lo olvidaste? Pedilo en administración.</div></div>';
+  $('#dni').oninput = e => S.dni = e.target.value.replace(/\D/g, '');
+  document.querySelectorAll('.tecl button').forEach(b => b.onclick = () => tecla(b.dataset.k));
+}
+function tecla(k) {
+  if (k === '⌫') S.pin = S.pin.slice(0, -1);
+  else if (S.pin.length < 4) S.pin += k;
+  document.querySelectorAll('#puntos span').forEach((s, i) => s.classList.toggle('on', i < S.pin.length));
+  if (S.pin.length === 4) entrar();
+}
+async function entrar() {
+  if (S.dni.length < 7) return vistaLogin('Escribí tu DNI, sin puntos.');
+  cargando(true);
+  try {
+    const r = await api('login', { dni: S.dni, pin: S.pin });
+    S.token = r.token; guardar('mao_token', r.token); guardar('mao_dni', S.dni);
+    await cargar();
+  } catch (e) { vistaLogin(e.message); }
+  finally { cargando(false); }
+}
+async function salir(silencio) {
+  if (!silencio && S.token) { try { await api('salir'); } catch (e) {} }
+  S.token = null; S.d = null; guardar('mao_token', null);
+  vistaLogin();
+}
+
+/* ---------- APP ---------- */
+async function cargar() {
+  cargando(true);
+  try { S.d = await api('datos'); dibujar(); }
+  catch (e) { if (S.token) { $('#app').innerHTML = '<div class="cont"><div class="err">' + esc(e.message) + '</div><button class="btn" onclick="cargar()">Reintentar</button></div>'; } }
+  finally { cargando(false); }
+}
+function dibujar() {
+  const t = S.tab;
+  const cuerpo = t === 'inicio' ? vInicio() : t === 'recibos' ? vRecibos() : t === 'perfil' ? vPerfil() : vDocs();
+  const hoy = new Date();
+  $('#app').innerHTML =
+    (t === 'recibos' ? '' : '<div class="top"><img class="m" src="../assets/logo-coop.png" alt=""><small>' +
+      hoy.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }) + '</small><h1>' +
+      (t === 'inicio' ? 'Hola, ' + esc(S.d.perfil.corto.split(' ')[0]) : t === 'perfil' ? 'Mi perfil' : 'Documentos') + '</h1></div>') +
+    cuerpo +
+    '<nav class="tabs" aria-label="Secciones">' + [['inicio', 'casa', 'Inicio'], ['recibos', 'recibo', 'Recibos'], ['perfil', 'yo', 'Mi perfil'], ['docs', 'doc', 'Documentos']]
+      .map(x => '<button data-t="' + x[0] + '"' + (t === x[0] ? ' class="on" aria-current="page"' : '') + '>' + svg(x[1], 24) + x[2] + '</button>').join('') + '</nav>';
+  document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; S.recibo = 0; dibujar(); window.scrollTo(0, 0); });
+  document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { S.tab = 'recibos'; S.recibo = +b.dataset.ir; dibujar(); window.scrollTo(0, 0); });
+  if (t === 'recibos') eventosRecibos();
+  if (t === 'perfil') eventosPerfil();
+}
+
+function vInicio() {
+  const d = S.d, r = d.recibos[0];
+  const hoyC = d.cumples.filter(c => c.dia === d.hoy.dia);
+  const restoC = d.cumples.filter(c => c.dia !== d.hoy.dia);
+  return '<div class="cont">' +
+    (r ? '<button class="card osc" data-ir="0" style="text-align:left;cursor:pointer;font:inherit;width:100%"><div class="et">Último recibo · ' + perTxt(r.periodo) + '</div><div class="monto">' + pesos(r.neto) + '</div><span class="link">Ver recibo →</span></button>'
+       : '<div class="card"><div class="et">Recibos</div><div class="chica" style="margin-top:4px">Todavía no hay recibos cargados.</div></div>') +
+    (r && r.presentismo ? '<div class="card fila" style="background:var(--warnbg);border-color:#F3D6A4"><span class="ico w">' + svg('medalla') + '</span><div><b>Asistencia perfecta</b><div class="chica">' + perTxt(r.periodo) + ' sin faltas. ¡Gracias!</div></div></div>' : '') +
+    (d.cumples.length ? '<div class="card fila"><span class="ico">' + svg('torta') + '</span><div>' +
+      (hoyC.length ? '<b>Hoy cumple' + (hoyC.length > 1 ? 'n ' : ' ') + hoyC.map(c => c.yo ? '¡vos! Feliz cumple' : esc(c.nombre)).join(' y ') + '</b>' : '<b>Cumpleaños de ' + MESES[d.hoy.mes].toLowerCase() + '</b>') +
+      (restoC.length ? '<div class="chica">' + restoC.map(c => esc(c.nombre) + ' (' + c.dia + ')').join(' · ') + '</div>' : '') + '</div></div>' : '') +
+    '<div class="sec">Avisos</div>' +
+    (d.avisos.length ? d.avisos.map(a => '<div class="card"><div class="fila" style="align-items:flex-start"><span class="ico">' + svg('aviso') + '</span><div><b>' + esc(a.titulo) + '</b>' +
+      '<div class="chica" style="white-space:pre-line;margin-top:2px">' + esc(a.texto) + '</div>' + (a.fecha ? '<div class="chica" style="margin-top:6px;font-size:12px">' + a.fecha + '</div>' : '') + '</div></div></div>').join('')
+      : '<div class="card vacio">No hay avisos por ahora.</div>') +
+    '</div>';
+}
+
+function vRecibos() {
+  const L = S.d.recibos;
+  if (!L.length) return '<div class="top"><h1>Recibos</h1></div><div class="cont"><div class="card vacio">Todavía no hay recibos cargados.</div></div>';
+  const r = L[S.recibo] || L[0];
+  const fila = (t, i, d) => '<tr><td>' + t + '</td><td>' + (i ? pesos(i) : '—') + '</td><td>' + (d ? pesos(d) : '—') + '</td></tr>';
+  return '<div class="top noimp" style="padding-bottom:16px"><h1>Recibos</h1></div><div class="cont">' +
+    '<div class="chips noimp" role="tablist">' + L.map((x, i) => '<button data-r="' + i + '"' + (x === r ? ' class="on"' : '') + '>' + perCorto(x.periodo) + '</button>').join('') + '</div>' +
+    '<div class="rc"><div class="rc-top"><div><b>Recibo de retiro de excedentes</b><small>' + perTxt(r.periodo) + ' · ' + r.horas + ' h' + (r.fechaPago ? ' · pagado ' + r.fechaPago : '') + '</small></div>' +
+    '<div style="text-align:right;font-size:11px;color:#AFC4DA">N°<b style="display:block;color:#fff;font-size:15px">' + (r.nro !== '' ? String(r.nro).padStart(4, '0') : '—') + '</b></div></div>' +
+    '<table class="rc-t"><thead><tr><th>Concepto</th><th>Importe</th><th>Descuento</th></tr></thead><tbody>' +
+    fila('Anticipo de retiro de excedentes', r.anticipo, 0) + (r.sac ? fila('S.A.C. (aguinaldo)', r.sac, 0) : '') + (r.redondeo ? fila('Redondeo', r.redondeo, 0) : '') +
+    (r.monotributo ? fila('Monotributo', 0, r.monotributo) : '') + fila('Seguro', 0, r.seguro) + (r.adelanto ? fila('Adelanto', 0, r.adelanto) : '') +
+    '</tbody><tfoot><tr><td>Total</td><td>' + pesos(r.totalImporte) + '</td><td>' + pesos(r.totalDesc) + '</td></tr></tfoot></table>' +
+    '<div class="rc-neto"><span>Neto a percibir</span><span>' + pesos(r.neto) + '</span></div></div>' +
+    '<button class="btn noimp" id="imprimir" style="display:flex;align-items:center;justify-content:center;gap:8px">' + svg('bajar', 20) + 'Descargar / imprimir</button>' +
+    '<div class="chica noimp" style="text-align:center">Si algo no coincide, consultá en administración.</div></div>';
+}
+function eventosRecibos() {
+  document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { S.recibo = +b.dataset.r; dibujar(); });
+  if ($('#imprimir')) $('#imprimir').onclick = () => window.print();
+  const on = document.querySelector('.chips .on');
+  if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+
+function vPerfil() {
+  const p = S.d.perfil, t = p.talles;
+  const dato = (l, v) => '<div class="dato"><span>' + l + '</span><b>' + esc(v || '—') + '</b></div>';
+  return '<div class="cont">' +
+    '<div class="card">' + dato('Nombre', p.nombre) + dato('DNI', p.dni) + dato('Categoría', p.categoria) + dato('Tarea', p.rol) +
+    dato('Asociado desde', p.asociadoDesde) + dato('Antigüedad', p.antiguedad != null ? p.antiguedad + (p.antiguedad === 1 ? ' año' : ' años') : '') + '</div>' +
+    '<div class="sec">Mis talles</div><div class="card"><div class="talles">' +
+    [['Remera', t.remera], ['Camisa', t.camisa], ['Campera', t.campera], ['Pantalón', t.pantalon], ['Calzado', t.calzado]].map(x => '<div><b>' + esc(x[1] || '—') + '</b><span>' + x[0] + '</span></div>').join('') +
+    '</div><div class="chica" style="margin-top:10px">Si cambió algún talle, avisá en administración.</div></div>' +
+    '<div class="sec">Seguridad</div><div class="card" style="display:flex;flex-direction:column;gap:10px">' +
+    '<label class="f">PIN actual<input id="pAct" inputmode="numeric" type="password" maxlength="4" autocomplete="current-password"></label>' +
+    '<label class="f">PIN nuevo (4 números)<input id="pNue" inputmode="numeric" type="password" maxlength="4" autocomplete="new-password"></label>' +
+    '<div id="pMsg"></div><button class="btn" id="pBtn">Cambiar PIN</button></div>' +
+    '<button class="btn sec2" id="salir">Cerrar sesión</button></div>';
+}
+function eventosPerfil() {
+  $('#salir').onclick = () => salir();
+  $('#pBtn').onclick = async () => {
+    const m = $('#pMsg'); m.innerHTML = '';
+    cargando(true);
+    try {
+      await api('pin', { actual: $('#pAct').value, nuevo: $('#pNue').value });
+      m.innerHTML = '<div class="card" style="background:var(--okbg);color:var(--ok);border:0;padding:10px 14px">Listo, tu PIN se cambió.</div>';
+      $('#pAct').value = ''; $('#pNue').value = '';
+    } catch (e) { m.innerHTML = '<div class="err">' + esc(e.message) + '</div>'; }
+    finally { cargando(false); }
+  };
+}
+
+function vDocs() {
+  const D = S.d.documentos;
+  return '<div class="cont">' + (D.length ? D.map(x => '<a class="card doc" href="' + esc(x.link) + '" target="_blank" rel="noopener"><span class="ico">' + svg('doc') + '</span><b style="flex:1">' + esc(x.titulo) + '</b><span class="chica">Abrir ›</span></a>').join('')
+    : '<div class="card vacio">Todavía no hay documentos cargados.</div>') + '</div>';
+}
+
+S.token = leer('mao_token');
+S.dni = leer('mao_dni') || '';
+if (S.token) cargar(); else vistaLogin();
+</script>
+</body>
+</html>
