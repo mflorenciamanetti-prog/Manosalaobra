@@ -6,7 +6,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#185FA5">
 <title>Portal de asociados · Manos a la Obra</title>
-<link rel="icon" href="../assets/logo-coop.png">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Asociados">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -76,7 +79,7 @@ a.doc{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--
 <div class="app" id="app"></div>
 <div id="cargando">Cargando…</div>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbwBgaN3qEEPQWzWo2onpHCXlEHKE7HsbA-KxL8-CEWeGChe_O3bCPQ2UbaL7HF1LNLf/exec';
+const API = 'PEGAR_ACA_LA_URL_DEL_PORTAL_EXEC';
 const S = { token: null, d: null, tab: 'inicio', recibo: 0, dni: '', pin: '' };
 const $ = s => document.querySelector(s);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
