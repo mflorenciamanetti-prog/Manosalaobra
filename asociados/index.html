@@ -106,6 +106,17 @@ nav.tabs button.on svg{transform:translateY(-2px)}
 .subir img{max-width:100%;max-height:180px;border-radius:10px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,30px);opacity:0;background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;transition:all .3s;z-index:30;max-width:90vw;pointer-events:none}
 #toast.ver{transform:translate(-50%,0);opacity:1}
+.cumple-f{display:flex;align-items:center;gap:8px;padding:9px 10px;margin:0 -10px;border-radius:10px;background:#fff;font-size:14px;transition:transform .25s ease,opacity .25s ease,height .25s ease,padding .25s ease,margin .25s ease}
+.cumple-f.sw{touch-action:pan-y;cursor:grab;user-select:none}
+.cumple-f.sw:active{background:#F7F9FC}
+.cumple-f.hoy{background:var(--soft);font-weight:600}
+.anio .kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.anio .kp div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.anio .kp b{display:block;font-size:18px}.anio .kp span{font-size:12px;color:var(--muted)}
+.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:8px;text-align:center}
+.dots i{display:block;aspect-ratio:1;border-radius:50%;border:2px solid #C9D3DF}
+.dots i.si{background:var(--blue);border-color:var(--blue)}.dots i.no{background:#E3E8EF;border-color:#E3E8EF}
+.dots small{font-size:9px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{nav.tabs,.top,.noimp,.app::after{display:none!important}.cont{padding:0}.rc{box-shadow:none;border:1px solid #999}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
@@ -232,6 +243,7 @@ function dibujar() {
     catch (e) { b.disabled = false; toast(e.message); }
   });
   if (t === 'certs') eventosCerts();
+  if (t === 'inicio') activarSwipe();
   document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; S.recibo = 0; dibujar(); window.scrollTo(0, 0); });
   document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { S.tab = 'recibos'; S.recibo = +b.dataset.ir; dibujar(); window.scrollTo(0, 0); });
   if (t === 'recibos') eventosRecibos();
@@ -250,14 +262,93 @@ function vInicio() {
       return '<div class="card nota ' + (rec ? 'rec' : 'mej') + '"><span class="ico">' + svg(rec ? 'estrella' : 'foco') + '</span><div style="flex:1"><div class="t">' + (rec ? 'Reconocimiento' : 'Para mejorar') + '</div>' +
         '<div style="margin-top:4px;white-space:pre-line">' + esc(n.texto) + '</div><div class="chica" style="font-size:12px;margin-top:4px">' + n.fecha + '</div>' +
         (n.leida ? '<div class="chica" style="margin-top:8px">✓ Leída</div>' : '<button class="leido" data-leida="' + esc(n.id) + '">Leído</button>') + '</div></div>'; }).join('') +
-    (d.cumples.length ? '<div class="card fila"><span class="ico">' + svg('torta') + '</span><div>' +
-      (hoyC.length ? '<b>Hoy cumple' + (hoyC.length > 1 ? 'n ' : ' ') + hoyC.map(c => c.yo ? '¡vos! Feliz cumple' : esc(c.nombre)).join(' y ') + '</b>' : '<b>Cumpleaños de ' + MESES[d.hoy.mes].toLowerCase() + '</b>') +
-      restoC.map(c => '<div class="chica"><b>' + c.dia + '/' + (d.hoy.mes + 1) + '</b> · ' + esc(c.nombre) + (c.dia < d.hoy.dia ? ' (ya pasó)' : '') + '</div>').join('') + '</div></div>' : '') +
+    vCumples(d) +
     '<div class="sec">Avisos</div>' +
     (d.avisos.length ? d.avisos.map(a => '<div class="card"><div class="fila" style="align-items:flex-start"><span class="ico">' + svg('aviso') + '</span><div><b>' + esc(a.titulo) + '</b>' +
       '<div class="chica" style="white-space:pre-line;margin-top:2px">' + esc(a.texto) + '</div>' + (a.fecha ? '<div class="chica" style="margin-top:6px;font-size:12px">' + a.fecha + '</div>' : '') + '</div></div></div>').join('')
       : '<div class="card vacio">No hay avisos por ahora.</div>') +
     '</div>';
+}
+
+function ocultos() { try { return JSON.parse(leer('mao_cumples_' + new Date().toISOString().slice(0, 7)) || '[]'); } catch (e) { return []; } }
+function vCumples(d) {
+  const oc = ocultos();
+  const L = d.cumples.filter(c => c.dia >= d.hoy.dia || oc.indexOf(c.nombre) === -1);
+  if (!L.length) return '';
+  const hayPasados = L.some(c => c.dia < d.hoy.dia);
+  return '<div class="card" id="cardCumples"><div class="fila" style="margin-bottom:6px"><span class="ico">' + svg('torta') + '</span><div><b>Cumpleaños de ' + MESES[d.hoy.mes].toLowerCase() + '</b>' +
+    (hayPasados ? '<div class="chica" style="font-size:12px">Deslizá los que ya pasaron para ocultarlos</div>' : '') + '</div></div>' +
+    L.map(c => {
+      const hoy = c.dia === d.hoy.dia, pas = c.dia < d.hoy.dia;
+      return '<div class="cumple-f' + (pas ? ' sw' : '') + (hoy ? ' hoy' : '') + '"' + (pas ? ' data-sw="' + esc(c.nombre) + '"' : '') + '>' +
+        '<b style="min-width:42px">' + c.dia + '/' + (d.hoy.mes + 1) + '</b><span style="flex:1">' + (c.yo ? 'Vos' : esc(c.nombre)) + '</span>' +
+        (hoy ? '<span class="tag ok">¡Hoy!</span>' : pas ? '<span class="chica">ya pasó</span>' : '') + '</div>';
+    }).join('') + '</div>';
+}
+function activarSwipe() {
+  document.querySelectorAll('.cumple-f.sw').forEach(el => {
+    let x0 = null, dx = 0;
+    el.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
+    el.addEventListener('pointermove', e => { if (x0 === null) return; dx = e.clientX - x0; el.style.transform = 'translateX(' + dx + 'px)'; el.style.opacity = 1 - Math.min(Math.abs(dx) / 220, .8); });
+    const fin = () => {
+      if (x0 === null) return; x0 = null; el.style.transition = '';
+      if (Math.abs(dx) < 80) { el.style.transform = ''; el.style.opacity = ''; return; }
+      el.style.transform = 'translateX(' + (dx > 0 ? 110 : -110) + '%)'; el.style.opacity = '0';
+      const oc = ocultos(); oc.push(el.dataset.sw); guardar('mao_cumples_' + new Date().toISOString().slice(0, 7), JSON.stringify(oc));
+      setTimeout(() => {
+        el.style.height = el.offsetHeight + 'px';
+        requestAnimationFrame(() => { el.style.height = '0'; el.style.paddingTop = '0'; el.style.paddingBottom = '0'; });
+        setTimeout(() => {
+          el.remove();
+          const card = $('#cardCumples');
+          if (card && !card.querySelector('.cumple-f')) { card.style.transition = 'opacity .25s'; card.style.opacity = '0'; setTimeout(() => card.remove(), 250); }
+          else if (card && !card.querySelector('.sw')) { const h = card.querySelector('.fila .chica'); if (h) h.remove(); }
+        }, 260);
+      }, 220);
+    };
+    el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
+  });
+}
+
+function vacaciones(ingreso) {
+  if (!ingreso) return null;
+  const d = new Date(ingreso + 'T00:00'), h = new Date();
+  let meses = (h.getFullYear() - d.getFullYear()) * 12 + h.getMonth() - d.getMonth();
+  if (h.getDate() < d.getDate()) meses--;
+  if (meses < 0) return null;
+  const anios = Math.floor(meses / 12);
+  const prox = new Date(d.getFullYear() + anios + 1, d.getMonth(), d.getDate()).toLocaleDateString('es-AR');
+  if (anios < 1) return { pagos: Math.floor(7 * meses / 12), sinGoce: 0, proximo: 'Al cumplir 1 año (' + prox + ') pasás a 7 días' };
+  const pagos = Math.min(15, 6 + anios);
+  return { pagos: pagos, sinGoce: 15 - pagos, proximo: pagos < 15 ? 'Al cumplir ' + (anios + 1) + ' años (' + prox + ') pasás a ' + (pagos + 1) + ' días' : '' };
+}
+function vAnio() {
+  const anio = String(new Date().getFullYear());
+  let R = S.d.recibos.filter(r => r.periodo.slice(0, 4) === anio), etiqueta = anio;
+  if (!R.length && S.d.recibos.length) { etiqueta = S.d.recibos[0].periodo.slice(0, 4); R = S.d.recibos.filter(r => r.periodo.slice(0, 4) === etiqueta); }
+  const p = S.d.perfil;
+  const vac = vacaciones(p.ingreso);
+  const ant = p.antiguedad != null ? '<div class="fila"><span class="ico">' + svg('estrella') + '</span><div><b>' + (p.antiguedad ? 'Llevás ' + p.antiguedad + (p.antiguedad === 1 ? ' año' : ' años') + ' en la cope' : '¡Bienvenido/a a la cope!') + '</b>' +
+    (p.aniversario ? '<div class="chica">Tu aniversario es el ' + p.aniversario + '</div>' : '') + '</div></div>' +
+    (vac ? '<div class="fila" style="margin-top:12px"><span class="ico">' + svg('casa') + '</span><div><b>Tus vacaciones: ' + vac.pagos + ' días pagos</b>' +
+      (vac.sinGoce ? '<div class="chica">Podés pedir hasta ' + vac.sinGoce + ' días más sin goce para completar 15</div>' : '') +
+      (vac.proximo ? '<div class="chica" style="color:var(--blue);font-weight:600;margin-top:2px">' + vac.proximo + '</div>' : '') + '</div></div>' : '') : '';
+  if (!R.length) return ant ? '<div class="card">' + ant + '</div>' : '';
+  const porMes = {}; R.forEach(r => porMes[+r.periodo.slice(5, 7)] = r);
+  const total = R.reduce((a, r) => a + r.neto, 0), horas = R.reduce((a, r) => a + r.horas, 0), sac = R.reduce((a, r) => a + r.sac, 0);
+  const meses = Object.keys(porMes).length, pres = R.filter(r => r.presentismo).length;
+  let racha = 0; for (const r of S.d.recibos) { if (r.presentismo) racha++; else break; }
+  const max = Math.max(...R.map(r => r.neto), 1);
+  const barras = Array.from({ length: 12 }, (_, i) => { const r = porMes[i + 1], h = r ? Math.max(4, r.neto / max * 64) : 0;
+    return '<rect x="' + (i * 25 + 3) + '" y="' + (70 - h) + '" width="19" height="' + h + '" rx="4" fill="' + (r && r.neto === max ? '#185FA5' : '#9FC2E6') + '"></rect>'; }).join('');
+  return '<div class="card anio">' + (ant ? ant + '<div style="height:1px;background:var(--line);margin:14px 0"></div>' : '') +
+    '<div class="et">Tu ' + etiqueta + ' en la cope</div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><b>Asistencia perfecta</b><span class="chica">' + pres + ' de ' + meses + ' meses</span></div>' +
+    '<div class="dots">' + Array.from({ length: 12 }, (_, i) => { const r = porMes[i + 1]; return '<div><i class="' + (r ? (r.presentismo ? 'si' : 'no') : '') + '"></i><small>' + MESES[i][0] + '</small></div>'; }).join('') + '</div>' +
+    (racha > 1 ? '<div class="chica" style="margin-top:8px;color:var(--blue);font-weight:600">Racha: ' + racha + ' meses seguidos con asistencia perfecta</div>' : '') +
+    '<div style="margin-top:14px"><b>Lo cobrado por mes</b></div><svg viewBox="0 0 300 74" style="width:100%;height:74px;margin-top:6px" role="img" aria-label="Cobrado por mes">' + barras + '</svg>' +
+    '<div class="kp"><div><b>' + pesos(total).replace(/,\d\d$/, '') + '</b><span>Total cobrado</span></div><div><b>' + pesos(total / meses).replace(/,\d\d$/, '') + '</b><span>Promedio mensual</span></div>' +
+    '<div><b>' + horas.toLocaleString('es-AR') + ' h</b><span>Horas trabajadas</span></div><div><b>' + (sac ? pesos(sac).replace(/,\d\d$/, '') : '—') + '</b><span>Aguinaldo</span></div></div></div>';
 }
 
 function vRecibos() {
@@ -287,7 +378,7 @@ function eventosRecibos() {
 function vPerfil() {
   const p = S.d.perfil, t = p.talles;
   const dato = (l, v) => '<div class="dato"><span>' + l + '</span><b>' + esc(v || '—') + '</b></div>';
-  return '<div class="cont">' +
+  return '<div class="cont">' + vAnio() +
     '<div class="card">' + dato('Nombre', p.nombre) + dato('DNI', p.dni) + dato('Categoría', p.categoria) + dato('Tarea', p.rol) +
     dato('Asociado desde', p.asociadoDesde) + dato('Antigüedad', p.antiguedad != null ? p.antiguedad + (p.antiguedad === 1 ? ' año' : ' años') : '') + '</div>' +
     '<div class="sec">Mis talles</div><div class="card"><div class="talles">' +
