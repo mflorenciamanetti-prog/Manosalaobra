@@ -298,6 +298,7 @@ function dibujar() {
   document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { S.tab = 'recibos'; S.recibo = +b.dataset.ir; dibujar(); window.scrollTo(0, 0); });
   if (t === 'recibos') eventosRecibos();
   if (t === 'perfil') eventosPerfil();
+  eventosInstalar();
 }
 
 function vInicio() {
@@ -314,6 +315,7 @@ function vInicio() {
         '<div style="margin-top:4px;white-space:pre-line">' + esc(n.texto) + '</div><div class="chica" style="font-size:12px;margin-top:4px">' + n.fecha + '</div>' +
         (n.leida ? '<div class="chica" style="margin-top:8px">✓ Leída</div>' : '<button class="leido" data-leida="' + esc(n.id) + '">Leído</button>') + '</div></div>'; }).join('') +
     vAlmanaque() +
+    vInstalar(true) +
     vCumples(d) +
     '<div class="sec">Avisos</div>' +
     (d.avisos.length ? d.avisos.map(a => '<div class="card"><div class="fila" style="align-items:flex-start"><span class="ico">' + svg('aviso') + '</span><div><b>' + esc(a.titulo) + '</b>' +
@@ -480,7 +482,7 @@ function eventosRecibos() {
 function vPerfil() {
   const p = S.d.perfil, t = p.talles;
   const dato = (l, v) => '<div class="dato"><span>' + l + '</span><b>' + esc(v || '—') + '</b></div>';
-  return '<div class="cont">' + vAnio() +
+  return '<div class="cont">' + vInstalar(false) + vAnio() +
     '<div class="card">' + dato('Nombre', p.nombre) + dato('DNI', p.dni) + dato('Categoría', p.categoria) + dato('Tarea', p.rol) +
     dato('Asociado desde', p.asociadoDesde) + dato('Antigüedad', p.antiguedad != null ? p.antiguedad + (p.antiguedad === 1 ? ' año' : ' años') : '') + '</div>' +
     '<div class="sec">Mis talles</div><div class="card"><div class="talles">' +
@@ -573,6 +575,26 @@ function vDocs() {
   const D = S.d.documentos;
   return '<div class="cont">' + (D.length ? D.map(x => '<a class="card doc" href="' + esc(x.link) + '" target="_blank" rel="noopener"><span class="ico">' + svg('doc') + '</span><b style="flex:1">' + esc(x.titulo) + '</b><span class="chica">Abrir ›</span></a>').join('')
     : '<div class="card vacio">Todavía no hay documentos cargados.</div>') + '</div>';
+}
+
+let PROMPT = null;
+const instalada = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PROMPT = e; if (S.d) dibujar(); });
+window.addEventListener('appinstalled', () => { PROMPT = null; if (S.d) dibujar(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+function vInstalar(enInicio) {
+  if (instalada() || (enInicio && leer('mao_inst_no'))) return '';
+  const como = PROMPT ? '<button class="btn" id="instalar" style="margin-top:10px">Instalar</button>'
+    : esIOS ? '<div class="chica" style="margin-top:4px">En Safari tocá <b>Compartir</b> (el cuadrado con la flecha) y después <b>Agregar a inicio</b>.</div>'
+    : '<div class="chica" style="margin-top:4px">En el menú del navegador (⋮) elegí <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</div>';
+  return '<div class="card fila" id="cardInst" style="align-items:flex-start"><span class="ico">' + svg('bajar') + '</span><div style="flex:1"><b>Tené el portal como app</b>' +
+    '<div class="chica">Entrás con un toque desde la pantalla del celular.</div>' + como + '</div>' +
+    (enInicio ? '<button id="instNo" aria-label="No mostrar más" style="background:none;border:0;font-size:18px;color:var(--muted);cursor:pointer">✕</button>' : '') + '</div>';
+}
+function eventosInstalar() {
+  if ($('#instalar')) $('#instalar').onclick = async () => { PROMPT.prompt(); try { await PROMPT.userChoice; } catch (e) {} PROMPT = null; dibujar(); };
+  if ($('#instNo')) $('#instNo').onclick = () => { guardar('mao_inst_no', '1'); $('#cardInst').remove(); };
 }
 
 S.token = leer('mao_token');
