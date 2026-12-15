@@ -109,6 +109,7 @@ nav.tabs button.on svg{transform:translateY(-2px)}
 .cumple-f{display:flex;align-items:center;gap:8px;padding:9px 10px;margin:0 -10px;border-radius:10px;background:#fff;font-size:14px;transition:transform .25s ease,opacity .25s ease,height .25s ease,padding .25s ease,margin .25s ease}
 .cumple-f.sw{touch-action:pan-y;cursor:grab;user-select:none}
 .cumple-f.sw:active{background:#F7F9FC}
+.cumple-f.sw{color:var(--muted)}
 .cumple-f.hoy{background:var(--soft);font-weight:600}
 .anio .kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .anio .kp div{background:var(--bg);border-radius:12px;padding:10px 12px}
@@ -117,6 +118,48 @@ nav.tabs button.on svg{transform:translateY(-2px)}
 .dots i{display:block;aspect-ratio:1;border-radius:50%;border:2px solid #C9D3DF}
 .dots i.si{background:var(--blue);border-color:var(--blue)}.dots i.no{background:#E3E8EF;border-color:#E3E8EF}
 .dots small{font-size:9px;color:var(--muted)}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-h b{font-size:16px}.cal-h button{width:40px;height:40px;border-radius:12px;border:0;background:var(--soft);color:var(--blue);font-size:22px;font-weight:700;cursor:pointer}
+.cal-h button:disabled{opacity:.3;cursor:default}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-g i{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);padding-bottom:2px}
+.cal-g .cd{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:14px}
+.cal-g .cd.hoy{outline:2px solid var(--blue);outline-offset:-2px}
+.cal-l{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.cal-l .pt{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:6px}
+.mesnav{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 4px 14px rgba(31,45,61,.06)}
+.mesnav button{width:48px;height:48px;flex:none;border-radius:12px;border:0;background:var(--soft);color:var(--blue);font-size:26px;font-weight:700;cursor:pointer}
+.mesnav button:disabled{opacity:.3;cursor:default}
+.mesnav div{flex:1;text-align:center}
+.mes-sel{position:relative}.mes-sel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.mesnav b{font-size:17px}.mesnav small{display:block;font-size:12px;color:var(--muted)}
+.rc{touch-action:pan-y}
+@keyframes desdeIzq{from{opacity:0;transform:translateX(-56px)}to{opacity:1;transform:none}}
+@keyframes desdeDer{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
+.cont.quieto>*{animation:none}
+.cont.quieto>.rc.desdeIzq{animation:desdeIzq .32s cubic-bezier(.2,.7,.3,1) both}
+.cont.quieto>.rc.desdeDer{animation:desdeDer .32s cubic-bezier(.2,.7,.3,1) both}
+.mesnav b{display:inline-block;animation:fadein .3s ease}
+.top .navi{position:absolute;inset:0;pointer-events:none}
+.top .navi img{position:absolute;display:block}
+.top .navi .arbolw{position:absolute;right:14px;bottom:6px;width:52px;transform-origin:50% 100%;animation:entra .6s ease both,balanceo 3.2s ease-in-out .6s infinite}
+.top .navi .arbol{position:relative;width:52px}
+.top .navi .estrella{width:22px;left:50%;top:-12px;margin-left:-11px;z-index:1;animation:titila 1.6s ease-in-out infinite}
+.fiesta-fondo{position:fixed;right:-30px;bottom:60px;height:340px;opacity:.28;pointer-events:none;z-index:-1;animation:asoma .9s cubic-bezier(.2,.7,.3,1) .3s both}
+@keyframes asoma{from{transform:translateY(60px);opacity:0}}
+.top .navi .trineo{width:120px;left:-140px;top:30px;animation:vuela 16s linear 1.2s infinite}
+.top .navi .copo{top:-20px;opacity:0;animation:nieve 9s linear infinite}
+.top small,.top h1{position:relative;z-index:2}
+@keyframes balanceo{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes titila{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.25)}}
+@keyframes saltito{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes vuela{0%{left:-140px;top:60px}35%{left:105%;top:0}100%{left:105%;top:0}}
+.top .an .globos{right:12px;bottom:14px;width:118px;animation:entra .8s ease both,flota 4s ease-in-out .8s infinite}
+.top .an .fuego{width:96px;opacity:0;animation:explota 3.6s ease-out infinite}
+.top .an .f1{left:42%;top:-14px}.top .an .f2{left:68%;top:-30px;animation-delay:1.2s}.top .an .f3{left:14%;top:-34px;width:74px;animation-delay:2.4s}
+.top .an .papelito{top:-24px;width:28px;opacity:0;animation:nieve 9s linear infinite}
+@keyframes flota{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+@keyframes explota{0%{transform:scale(.2);opacity:0}15%{opacity:1}60%{transform:scale(1);opacity:.9}100%{transform:scale(1.1);opacity:0}}
+@keyframes nieve{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.85}100%{transform:translateY(170px) rotate(200deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{nav.tabs,.top,.noimp,.app::after{display:none!important}.cont{padding:0}.rc{box-shadow:none;border:1px solid #999}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
@@ -141,8 +184,13 @@ const ico = {
   medalla: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>', aviso: '<path d="M4 15V9l12-5v16L4 15z"/><path d="M16 9h3v6h-3"/>',
   atras: '<path d="M15 5l-7 7 7 7"/>', bajar: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   estrella: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', foco: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
-  clip: '<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>', camara: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
+  reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', clip: '<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>', camara: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
 };
+const festivo = () => { const h = new Date(); return h.getMonth() === 11 && h.getDate() >= 15 && h.getDate() <= 25; };
+const NAVIDAD = '<div class="navi" aria-hidden="true"><img class="trineo" src="navidad/trineo.webp" alt="">' + [12, 30, 52, 74, 90].map((x, i) => '<img class="copo" src="navidad/copo.webp" alt="" style="left:' + x + '%;animation-delay:' + i * 1.7 + 's;animation-duration:' + (7 + i % 3 * 2) + 's;width:' + (10 + i % 3 * 3) + 'px">').join('') + '<div class="arbolw"><img class="estrella" src="navidad/estrella.webp" alt=""><img class="arbol" src="navidad/arbol.webp" alt=""></div></div>';
+const anioNuevo = () => { const h = new Date(), m = h.getMonth(), d = h.getDate(); return (m === 11 && d >= 26) || (m === 0 && d <= 2); };
+const ANIO = '<div class="navi an" aria-hidden="true"><img class="fuego f1" src="navidad/fuego1.webp" alt=""><img class="fuego f2" src="navidad/fuego2.webp" alt=""><img class="fuego f3" src="navidad/fuego1.webp" alt="">' + [10, 34, 58, 82].map((x, i) => '<img class="papelito" src="navidad/papelito.webp" alt="" style="left:' + x + '%;animation-delay:' + i * 2.1 + 's;animation-duration:' + (8 + i % 2 * 3) + 's">').join('') + '<img class="globos" src="navidad/2027.webp" alt=""></div>';
+const fondoFiesta = () => festivo() ? 'navidad/papanoel.webp' : anioNuevo() ? 'navidad/copas.webp' : '';
 const svg = (k, s) => '<svg aria-hidden="true" width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ico[k] + '</svg>';
 
 function guardar(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
@@ -226,10 +274,12 @@ function dibujar() {
   const cuerpo = t === 'inicio' ? vInicio() : t === 'recibos' ? vRecibos() : t === 'perfil' ? vPerfil() : t === 'certs' ? vCerts() : vDocs();
   const hoy = new Date();
   $('#app').innerHTML =
-    (t === 'recibos' ? '' : '<div class="top"><img class="m" src="../assets/logo-coop.png" alt=""><small>' +
+    (t === 'recibos' ? '' : '<div class="top"><img class="m" src="../assets/logo-coop.png" alt="">' + (festivo() ? NAVIDAD : anioNuevo() ? ANIO : '') + '<small>' +
       hoy.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }) + '</small><h1>' +
-      (t === 'inicio' ? 'Hola, ' + esc(S.d.perfil.corto.split(' ')[0]) : t === 'perfil' ? 'Mi perfil' : t === 'certs' ? 'Certificados' : 'Documentos') + '</h1></div>') +
+      (t === 'inicio' ? 'Hola, ' + esc(S.d.perfil.corto.split(' ')[0]) : t === 'perfil' ? 'Mi perfil' : t === 'certs' ? 'Certificados' : 'Documentos') + '</h1>' +
+      (t === 'inicio' && festivo() ? '<small>¡Felices fiestas!</small>' : t === 'inicio' && anioNuevo() ? '<small>¡Feliz ' + (hoy.getMonth() === 11 ? hoy.getFullYear() + 1 : hoy.getFullYear()) + '!</small>' : '') + '</div>') +
     cuerpo +
+    (t === 'inicio' && fondoFiesta() ? '<img class="fiesta-fondo" src="' + fondoFiesta() + '" alt="" aria-hidden="true">' : '') +
     '<nav class="tabs" aria-label="Secciones"><span class="ind" id="ind"></span>' + TABS
       .map(x => '<button data-t="' + x[0] + '"' + (t === x[0] ? ' class="on" aria-current="page"' : '') + '>' + svg(x[1], 24) + x[2] + '</button>').join('') + '</nav>';
   const ind = $('#ind'), pos = TABS.findIndex(x => x[0] === t);
@@ -243,7 +293,7 @@ function dibujar() {
     catch (e) { b.disabled = false; toast(e.message); }
   });
   if (t === 'certs') eventosCerts();
-  if (t === 'inicio') activarSwipe();
+  if (t === 'inicio') { activarSwipe(); eventosCal(); }
   document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; S.recibo = 0; dibujar(); window.scrollTo(0, 0); });
   document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { S.tab = 'recibos'; S.recibo = +b.dataset.ir; dibujar(); window.scrollTo(0, 0); });
   if (t === 'recibos') eventosRecibos();
@@ -258,10 +308,12 @@ function vInicio() {
     (r ? '<button class="card osc" data-ir="0" style="text-align:left;cursor:pointer;font:inherit;width:100%"><div class="et">Último recibo · ' + perTxt(r.periodo) + '</div><div class="monto" data-cnt="' + r.neto + '" data-k="i' + r.periodo + '">' + pesos(r.neto) + '</div><span class="link">Ver recibo →</span></button>'
        : '<div class="card"><div class="et">Recibos</div><div class="chica" style="margin-top:4px">Todavía no hay recibos cargados.</div></div>') +
     (r && r.presentismo ? '<div class="card fila" style="background:var(--warnbg);border-color:#F3D6A4"><span class="ico w">' + svg('medalla') + '</span><div><b>Asistencia perfecta</b><div class="chica">' + perTxt(r.periodo) + ' sin faltas. ¡Gracias!</div></div></div>' : '') +
+    (r && r.hsExtra > 0 ? '<div class="card fila"><span class="ico">' + svg('reloj') + '</span><div><b>' + r.hsExtra + ' horas extras</b><div class="chica">en ' + perTxt(r.periodo) + '. ¡Gracias por el esfuerzo!</div></div></div>' : '') +
     d.notas.map(n => { const rec = n.tipo === 'Reconocimiento';
       return '<div class="card nota ' + (rec ? 'rec' : 'mej') + '"><span class="ico">' + svg(rec ? 'estrella' : 'foco') + '</span><div style="flex:1"><div class="t">' + (rec ? 'Reconocimiento' : 'Para mejorar') + '</div>' +
         '<div style="margin-top:4px;white-space:pre-line">' + esc(n.texto) + '</div><div class="chica" style="font-size:12px;margin-top:4px">' + n.fecha + '</div>' +
         (n.leida ? '<div class="chica" style="margin-top:8px">✓ Leída</div>' : '<button class="leido" data-leida="' + esc(n.id) + '">Leído</button>') + '</div></div>'; }).join('') +
+    vAlmanaque() +
     vCumples(d) +
     '<div class="sec">Avisos</div>' +
     (d.avisos.length ? d.avisos.map(a => '<div class="card"><div class="fila" style="align-items:flex-start"><span class="ico">' + svg('aviso') + '</span><div><b>' + esc(a.titulo) + '</b>' +
@@ -270,6 +322,33 @@ function vInicio() {
     '</div>';
 }
 
+const CAL_T = { 'Servicio': ['#DDF1E5', '#1E6B42', 3], 'Licencia médica': ['#EFE5FB', '#6B3FA0', 2], 'Licencia especial': ['#E0F2F2', '#1F7A7A', 2],
+  'Falta justificada': ['#FFEFD6', '#8A4B06', 2], 'Falta sin justificar': ['#E9EDF2', '#4A5868', 2], 'Vacaciones': ['#DCEBFA', '#185FA5', 1], 'Feriado': ['#FBE3E3', '#9B2C2C', 0] };
+function vAlmanaque() {
+  const c = S.d.cal; if (!c) return '';
+  const h = new Date(), off = S.calMes || 0, base = new Date(h.getFullYear(), h.getMonth() + off, 1);
+  const y = base.getFullYear(), m = base.getMonth(), dias = new Date(y, m + 1, 0).getDate(), ini = (base.getDay() + 6) % 7;
+  const iso = d => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  const hoyIso = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0');
+  const dm = s => s.slice(8, 10) + '/' + s.slice(5, 7), marca = {}, lista = [];
+  const poner = (k, t) => { if (!marca[k] || CAL_T[t][2] > CAL_T[marca[k]][2]) marca[k] = t; };
+  c.feriados.forEach(f => { if (f.fecha.slice(0, 7) === iso(1).slice(0, 7)) { poner(f.fecha, 'Feriado'); lista.push({ d: f.fecha, h: f.fecha, t: 'Feriado', x: f.motivo }); } });
+  c.eventos.forEach(e => { if (!CAL_T[e.tipo]) return; let hay = false;
+    for (let d = 1; d <= dias; d++) { const k = iso(d); if (k >= e.desde && k <= e.hasta) { poner(k, e.tipo); hay = true; } }
+    if (hay) lista.push({ d: e.desde, h: e.hasta, t: e.tipo, x: e.detalle }); });
+  lista.sort((a, b) => a.d < b.d ? -1 : 1);
+  let celdas = '<span></span>'.repeat(ini);
+  for (let d = 1; d <= dias; d++) { const k = iso(d), t = marca[k];
+    celdas += '<span class="cd' + (k === hoyIso ? ' hoy' : '') + '"' + (t ? ' style="background:' + CAL_T[t][0] + ';color:' + CAL_T[t][1] + ';font-weight:700"' : '') + '>' + d + '</span>'; }
+  return '<div class="card cal" id="cardCal"><div class="cal-h"><button data-cm="-1" aria-label="Mes anterior"' + (off <= -3 ? ' disabled' : '') + '>‹</button><b>' + MESES[m] + ' ' + y + '</b>' +
+    '<button data-cm="1" aria-label="Mes siguiente"' + (off >= 6 ? ' disabled' : '') + '>›</button></div>' +
+    '<div class="cal-g">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => '<i>' + x + '</i>').join('') + celdas + '</div>' +
+    (lista.length ? '<div class="cal-l">' + lista.map(e => '<div><span class="pt" style="background:' + CAL_T[e.t][1] + '"></span><b>' + dm(e.d) + (e.h !== e.d ? ' al ' + dm(e.h) : '') + '</b> ' + esc(e.t) + (e.x ? ' <span class="chica">· ' + esc(e.x) + '</span>' : '') + '</div>').join('') + '</div>'
+      : '<div class="chica" style="text-align:center;margin-top:10px">Nada especial este mes.</div>') + '</div>';
+}
+function eventosCal() {
+  document.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { S.calMes = (S.calMes || 0) + +b.dataset.cm; const c = $('#cardCal'); c.outerHTML = vAlmanaque(); $('#cardCal').style.animation = 'none'; eventosCal(); });
+}
 function ocultos() { try { return JSON.parse(leer('mao_cumples_' + new Date().toISOString().slice(0, 7)) || '[]'); } catch (e) { return []; } }
 function vCumples(d) {
   const oc = ocultos();
@@ -282,7 +361,7 @@ function vCumples(d) {
       const hoy = c.dia === d.hoy.dia, pas = c.dia < d.hoy.dia;
       return '<div class="cumple-f' + (pas ? ' sw' : '') + (hoy ? ' hoy' : '') + '"' + (pas ? ' data-sw="' + esc(c.nombre) + '"' : '') + '>' +
         '<b style="min-width:42px">' + c.dia + '/' + (d.hoy.mes + 1) + '</b><span style="flex:1">' + (c.yo ? 'Vos' : esc(c.nombre)) + '</span>' +
-        (hoy ? '<span class="tag ok">¡Hoy!</span>' : pas ? '<span class="chica">ya pasó</span>' : '') + '</div>';
+        (hoy ? '<span class="tag ok">¡Hoy!</span>' : '') + '</div>';
     }).join('') + '</div>';
 }
 function activarSwipe() {
@@ -357,9 +436,9 @@ function vRecibos() {
   if (!L.length) return '<div class="top"><h1>Recibos</h1></div><div class="cont"><div class="card vacio">Todavía no hay recibos cargados.</div></div>';
   const r = L[S.recibo] || L[0];
   const fila = (t, i, d) => '<tr><td>' + t + '</td><td>' + (i ? pesos(i) : '—') + '</td><td>' + (d ? pesos(d) : '—') + '</td></tr>';
-  return '<div class="top noimp" style="padding-bottom:16px"><h1>Recibos</h1></div><div class="cont">' +
-    '<div class="chips noimp" role="tablist">' + L.map((x, i) => '<button data-r="' + i + '"' + (x === r ? ' class="on"' : '') + '>' + perCorto(x.periodo) + '</button>').join('') + '</div>' +
-    '<div class="rc"><div class="rc-top"><div><b>Recibo de retiro de excedentes</b><small>' + perTxt(r.periodo) + ' · ' + r.horas + ' h' + (r.fechaPago ? ' · pagado ' + r.fechaPago : '') + '</small></div>' +
+  return '<div class="top noimp" style="padding-bottom:16px"><h1>Recibos</h1></div><div class="cont' + (S.dir ? ' quieto' : '') + '">' +
+    mesNav(L, r) +
+    '<div class="rc' + (S.dir ? ' ' + S.dir : '') + '"><div class="rc-top"><div><b>Recibo de retiro de excedentes</b><small>' + perTxt(r.periodo) + ' · ' + r.horas + ' h' + (r.fechaPago ? ' · pagado ' + r.fechaPago : '') + '</small></div>' +
     '<div style="text-align:right;font-size:11px;color:#AFC4DA">N°<b style="display:block;color:#fff;font-size:15px">' + (r.nro !== '' ? String(r.nro).padStart(4, '0') : '—') + '</b></div></div>' +
     '<table class="rc-t"><thead><tr><th>Concepto</th><th>Importe</th><th>Descuento</th></tr></thead><tbody>' +
     fila('Anticipo de retiro de excedentes', r.anticipo, 0) + (r.sac ? fila('S.A.C. (aguinaldo)', r.sac, 0) : '') + (r.redondeo ? fila('Redondeo', r.redondeo, 0) : '') +
@@ -369,11 +448,33 @@ function vRecibos() {
     '<button class="btn noimp" id="imprimir" style="display:flex;align-items:center;justify-content:center;gap:8px">' + svg('bajar', 20) + 'Descargar / imprimir</button>' +
     '<div class="chica noimp" style="text-align:center">Si algo no coincide, consultá en administración.</div></div>';
 }
+function mesNav(L, r) {
+  const i = L.indexOf(r), anios = [...new Set(L.map(x => x.periodo.slice(0, 4)))];
+  return '<div class="mesnav noimp"><button data-nav="1" aria-label="Mes anterior"' + (i >= L.length - 1 ? ' disabled' : '') + '>‹</button>' +
+    '<div class="mes-sel"><b>' + perTxt(r.periodo) + ' ▾</b><small>Tocá para elegir otro mes</small>' +
+    '<select id="mesSel" aria-label="Elegir mes">' + anios.map(a => '<optgroup label="' + a + '">' +
+      L.map((x, j) => x.periodo.slice(0, 4) === a ? '<option value="' + j + '"' + (j === i ? ' selected' : '') + '>' + perTxt(x.periodo) + '</option>' : '').join('') + '</optgroup>').join('') + '</select></div>' +
+    '<button data-nav="-1" aria-label="Mes siguiente"' + (i <= 0 ? ' disabled' : '') + '>›</button></div>';
+}
 function eventosRecibos() {
-  document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { S.recibo = +b.dataset.r; dibujar(); });
+  const L = S.d.recibos, ir = i => { if (i < 0 || i >= L.length || i === S.recibo) return; S.dir = i > S.recibo ? 'desdeIzq' : 'desdeDer'; S.recibo = i; dibujar(); };
+  S.dir = '';
+  document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => ir(S.recibo + +b.dataset.nav));
+  if ($('#mesSel')) $('#mesSel').onchange = e => ir(+e.target.value);
   if ($('#imprimir')) $('#imprimir').onclick = () => window.print();
-  const on = document.querySelector('.chips .on');
-  if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const rc = $('.rc');
+  if (rc) {
+    let x0 = null;
+    rc.addEventListener('pointerdown', e => { x0 = e.clientX; rc.style.transition = 'none'; });
+    rc.addEventListener('pointermove', e => { if (x0 !== null) rc.style.transform = 'translateX(' + (e.clientX - x0) * .5 + 'px)'; });
+    const fin = e => {
+      if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+      const sig = S.recibo + (dx > 0 ? 1 : -1);
+      if (Math.abs(dx) > 60 && sig >= 0 && sig < L.length) return ir(sig);
+      rc.style.transition = 'transform .25s ease'; rc.style.transform = '';
+    };
+    rc.addEventListener('pointerup', fin); rc.addEventListener('pointercancel', fin);
+  }
 }
 
 function vPerfil() {
