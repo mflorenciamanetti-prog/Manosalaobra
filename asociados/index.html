@@ -127,6 +127,7 @@ nav.tabs button.on svg{transform:translateY(-2px)}
 .cal-g .cd.hoy{outline:2px solid var(--blue);outline-offset:-2px}
 .cal-l{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .cal-l .pt{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:6px}
+.card.cal{background:rgba(255,255,255,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .mesnav{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 4px 14px rgba(31,45,61,.06)}
 .mesnav button{width:48px;height:48px;flex:none;border-radius:12px;border:0;background:var(--soft);color:var(--blue);font-size:26px;font-weight:700;cursor:pointer}
 .mesnav button:disabled{opacity:.3;cursor:default}
@@ -578,10 +579,10 @@ function vDocs() {
 }
 
 let PROMPT = null;
-const instalada = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const instalada = () => { const app = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; if (app) guardar('mao_instalada', '1'); return app || !!leer('mao_instalada'); };
 const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PROMPT = e; if (S.d) dibujar(); });
-window.addEventListener('appinstalled', () => { PROMPT = null; if (S.d) dibujar(); });
+window.addEventListener('appinstalled', () => { PROMPT = null; guardar('mao_instalada', '1'); if (S.d) dibujar(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 function vInstalar(enInicio) {
   if (instalada() || (enInicio && leer('mao_inst_no'))) return '';
