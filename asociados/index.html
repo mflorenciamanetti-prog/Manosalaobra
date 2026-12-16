@@ -329,7 +329,8 @@ function vInicio() {
 }
 
 const CAL_T = { 'Servicio': ['#DDF1E5', '#1E6B42', 3], 'Licencia médica': ['#EFE5FB', '#6B3FA0', 2], 'Licencia especial': ['#E0F2F2', '#1F7A7A', 2],
-  'Falta justificada': ['#FFEFD6', '#8A4B06', 2], 'Falta sin justificar': ['#E9EDF2', '#4A5868', 2], 'Vacaciones': ['#DCEBFA', '#185FA5', 1], 'Feriado': ['#FBE3E3', '#9B2C2C', 0] };
+  'Falta justificada': ['#FFEFD6', '#8A4B06', 2], 'Falta sin justificar': ['#E9EDF2', '#4A5868', 2], 'Vacaciones': ['#DCEBFA', '#185FA5', 1], 'Feriado': ['#FBE3E3', '#9B2C2C', 0],
+  'Cobro': ['#FFF3C4', '#8A6A00', 1.6], 'Entrega': ['#E3F3EA', '#1E6B42', 1.5] };
 function vAlmanaque() {
   const c = S.d.cal; if (!c) return '';
   const h = new Date(), off = S.calMes || 0, base = new Date(h.getFullYear(), h.getMonth() + off, 1);
@@ -339,7 +340,10 @@ function vAlmanaque() {
   const dm = s => s.slice(8, 10) + '/' + s.slice(5, 7), marca = {}, lista = [];
   const poner = (k, t) => { if (!marca[k] || CAL_T[t][2] > CAL_T[marca[k]][2]) marca[k] = t; };
   c.feriados.forEach(f => { if (f.fecha.slice(0, 7) === iso(1).slice(0, 7)) { poner(f.fecha, 'Feriado'); lista.push({ d: f.fecha, h: f.fecha, t: 'Feriado', x: f.motivo }); } });
-  c.eventos.forEach(e => { if (!CAL_T[e.tipo]) return; let hay = false;
+  const dIso = f => f.slice(6, 10) + '-' + f.slice(3, 5) + '-' + f.slice(0, 2);
+  const extra = S.d.recibos.filter(r => r.fechaPago).map(r => ({ desde: dIso(r.fechaPago), hasta: dIso(r.fechaPago), tipo: 'Cobro', detalle: esSAC(r.periodo) ? 'aguinaldo' : 'sueldo de ' + MESES[+r.periodo.slice(5, 7) - 1].toLowerCase() }))
+    .concat((S.d.entregas || []).map(e => ({ desde: e.fecha, hasta: e.fecha, tipo: 'Entrega', detalle: e.item })));
+  c.eventos.concat(extra).forEach(e => { if (!CAL_T[e.tipo]) return; let hay = false;
     for (let d = 1; d <= dias; d++) { const k = iso(d); if (k >= e.desde && k <= e.hasta) { poner(k, e.tipo); hay = true; } }
     if (hay) lista.push({ d: e.desde, h: e.hasta, t: e.tipo, x: e.detalle }); });
   lista.sort((a, b) => a.d < b.d ? -1 : 1);
@@ -409,7 +413,7 @@ function vacaciones(ingreso) {
   const anios = Math.floor(meses / 12);
   const prox = new Date(d.getFullYear() + anios + 1, d.getMonth(), d.getDate()).toLocaleDateString('es-AR');
   if (anios < 1) return { pagos: Math.floor(7 * meses / 12), sinGoce: 0, proximo: 'Al cumplir 1 año (' + prox + ') pasás a 7 días' };
-  const pagos = Math.min(15, 6 + anios);
+  const pagos = Math.min(15, 7 + anios);
   return { pagos: pagos, sinGoce: 15 - pagos, proximo: pagos < 15 ? 'Al cumplir ' + (anios + 1) + ' años (' + prox + ') pasás a ' + (pagos + 1) + ' días' : '' };
 }
 function vAnio() {
