@@ -127,6 +127,7 @@ nav.tabs button.on svg{transform:translateY(-2px)}
 .cal-g .cd.hoy{outline:2px solid var(--blue);outline-offset:-2px}
 .cal-l{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .cal-l .pt{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:6px}
+.card.caja{background:linear-gradient(135deg,#E8F5EC,#fff);border-color:#BFE3CC}
 .card.cal{background:rgba(255,255,255,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .mesnav{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 4px 14px rgba(31,45,61,.06)}
 .mesnav button{width:48px;height:48px;flex:none;border-radius:12px;border:0;background:var(--soft);color:var(--blue);font-size:26px;font-weight:700;cursor:pointer}
@@ -176,7 +177,8 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pesos = n => '$' + Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const perTxt = p => MESES[+p.slice(5, 7) - 1] + ' ' + p.slice(0, 4);
+const esSAC = p => /-SAC$/.test(p);
+const perTxt = p => esSAC(p) ? 'Aguinaldo ' + (+p.slice(5, 7) <= 6 ? '1º' : '2º') + ' sem. ' + p.slice(0, 4) : MESES[+p.slice(5, 7) - 1] + ' ' + p.slice(0, 4);
 const perCorto = p => MESES[+p.slice(5, 7) - 1].slice(0, 3) + ' ' + p.slice(2, 4);
 const ico = {
   casa: '<path d="M3 11 12 4l9 7v9H5v-9"/>', recibo: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
@@ -303,18 +305,19 @@ function dibujar() {
 }
 
 function vInicio() {
-  const d = S.d, r = d.recibos[0];
+  const d = S.d, r = d.recibos[0], rm = d.recibos.find(x => !esSAC(x.periodo));
   const hoyC = d.cumples.filter(c => c.dia === d.hoy.dia);
   const restoC = d.cumples.filter(c => c.dia !== d.hoy.dia);
   return '<div class="cont">' +
     (r ? '<button class="card osc" data-ir="0" style="text-align:left;cursor:pointer;font:inherit;width:100%"><div class="et">Último recibo · ' + perTxt(r.periodo) + '</div><div class="monto" data-cnt="' + r.neto + '" data-k="i' + r.periodo + '">' + pesos(r.neto) + '</div><span class="link">Ver recibo →</span></button>'
        : '<div class="card"><div class="et">Recibos</div><div class="chica" style="margin-top:4px">Todavía no hay recibos cargados.</div></div>') +
-    (r && r.presentismo ? '<div class="card fila" style="background:var(--warnbg);border-color:#F3D6A4"><span class="ico w">' + svg('medalla') + '</span><div><b>Asistencia perfecta</b><div class="chica">' + perTxt(r.periodo) + ' sin faltas. ¡Gracias!</div></div></div>' : '') +
-    (r && r.hsExtra > 0 ? '<div class="card fila"><span class="ico">' + svg('reloj') + '</span><div><b>' + r.hsExtra + ' horas extras</b><div class="chica">en ' + perTxt(r.periodo) + '. ¡Gracias por el esfuerzo!</div></div></div>' : '') +
+    (rm && rm.presentismo ? '<div class="card fila" style="background:var(--warnbg);border-color:#F3D6A4"><span class="ico w">' + svg('medalla') + '</span><div><b>Asistencia perfecta</b><div class="chica">' + perTxt(rm.periodo) + ' sin faltas. ¡Gracias!</div></div></div>' : '') +
+    (rm && rm.hsExtra > 0 ? '<div class="card fila"><span class="ico">' + svg('reloj') + '</span><div><b>' + rm.hsExtra + ' horas extras</b><div class="chica">en ' + perTxt(rm.periodo) + '. ¡Gracias por el esfuerzo!</div></div></div>' : '') +
     d.notas.map(n => { const rec = n.tipo === 'Reconocimiento';
       return '<div class="card nota ' + (rec ? 'rec' : 'mej') + '"><span class="ico">' + svg(rec ? 'estrella' : 'foco') + '</span><div style="flex:1"><div class="t">' + (rec ? 'Reconocimiento' : 'Para mejorar') + '</div>' +
         '<div style="margin-top:4px;white-space:pre-line">' + esc(n.texto) + '</div><div class="chica" style="font-size:12px;margin-top:4px">' + n.fecha + '</div>' +
         (n.leida ? '<div class="chica" style="margin-top:8px">✓ Leída</div>' : '<button class="leido" data-leida="' + esc(n.id) + '">Leído</button>') + '</div></div>'; }).join('') +
+    vCaja() +
     vAlmanaque() +
     vInstalar(true) +
     vCumples(d) +
@@ -351,6 +354,11 @@ function vAlmanaque() {
 }
 function eventosCal() {
   document.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { S.calMes = (S.calMes || 0) + +b.dataset.cm; const c = $('#cardCal'); c.outerHTML = vAlmanaque(); $('#cardCal').style.animation = 'none'; eventosCal(); });
+}
+function vCaja() {
+  const e = (S.d.entregas || []).filter(x => /caja/i.test(x.item) && (new Date() - new Date(x.fecha + 'T00:00')) < 45 * 864e5)[0];
+  if (!e) return '';
+  return '<div class="card fila caja"><img src="navidad/caja.webp" alt="" style="width:64px;flex:none;margin:-6px 0"><div><b>¡Ya recibiste tu caja navideña!</b><div class="chica">La retiraste el ' + e.fecha.slice(8, 10) + '/' + e.fecha.slice(5, 7) + '. ¡Felices fiestas de parte de la cope!</div></div></div>';
 }
 function ocultos() { try { return JSON.parse(leer('mao_cumples_' + new Date().toISOString().slice(0, 7)) || '[]'); } catch (e) { return []; } }
 function vCumples(d) {
@@ -417,10 +425,10 @@ function vAnio() {
       (vac.proximo ? '<div class="chica" style="color:var(--blue);font-weight:600;margin-top:2px">' + vac.proximo + '</div>' : '') +
       (S.d.vacaciones || []).map(v => '<div class="chica" style="color:var(--navy);font-weight:600;margin-top:6px">Te tocan del ' + v.desde + ' al ' + v.hasta + ' · ' + v.dias + ' días' + (v.sinGoce ? ' (' + v.pagos + ' pagos + ' + v.sinGoce + ' sin goce)' : '') + '</div>').join('') + '</div></div>' : '') : '';
   if (!R.length) return ant ? '<div class="card">' + ant + '</div>' : '';
-  const porMes = {}; R.forEach(r => porMes[+r.periodo.slice(5, 7)] = r);
+  const porMes = {}; R.forEach(r => { if (!esSAC(r.periodo)) porMes[+r.periodo.slice(5, 7)] = r; });
   const total = R.reduce((a, r) => a + r.neto, 0), horas = R.reduce((a, r) => a + r.horas, 0), sac = R.reduce((a, r) => a + r.sac, 0);
   const meses = Object.keys(porMes).length, pres = R.filter(r => r.presentismo).length;
-  let racha = 0; for (const r of S.d.recibos) { if (r.presentismo) racha++; else break; }
+  let racha = 0; for (const r of S.d.recibos) { if (esSAC(r.periodo)) continue; if (r.presentismo) racha++; else break; }
   const max = Math.max(...R.map(r => r.neto), 1);
   const barras = Array.from({ length: 12 }, (_, i) => { const r = porMes[i + 1], h = r ? Math.max(4, r.neto / max * 64) : 0;
     return '<rect x="' + (i * 25 + 3) + '" y="' + (70 - h) + '" width="19" height="' + h + '" rx="4" fill="' + (r && r.neto === max ? '#185FA5' : '#9FC2E6') + '"></rect>'; }).join('');
@@ -430,7 +438,7 @@ function vAnio() {
     '<div class="dots">' + Array.from({ length: 12 }, (_, i) => { const r = porMes[i + 1]; return '<div><i class="' + (r ? (r.presentismo ? 'si' : 'no') : '') + '"></i><small>' + MESES[i][0] + '</small></div>'; }).join('') + '</div>' +
     (racha > 1 ? '<div class="chica" style="margin-top:8px;color:var(--blue);font-weight:600">Racha: ' + racha + ' meses seguidos con asistencia perfecta</div>' : '') +
     '<div style="margin-top:14px"><b>Lo cobrado por mes</b></div><svg viewBox="0 0 300 74" style="width:100%;height:74px;margin-top:6px" role="img" aria-label="Cobrado por mes">' + barras + '</svg>' +
-    '<div class="kp"><div><b>' + pesos(total).replace(/,\d\d$/, '') + '</b><span>Total cobrado</span></div><div><b>' + pesos(total / meses).replace(/,\d\d$/, '') + '</b><span>Promedio mensual</span></div>' +
+    '<div class="kp"><div><b>' + pesos(total).replace(/,\d\d$/, '') + '</b><span>Total cobrado</span></div><div><b>' + pesos(Object.keys(porMes).reduce((a, k) => a + porMes[k].neto, 0) / Math.max(1, meses)).replace(/,\d\d$/, '') + '</b><span>Promedio mensual</span></div>' +
     '<div><b>' + horas.toLocaleString('es-AR') + ' h</b><span>Horas trabajadas</span></div><div><b>' + (sac ? pesos(sac).replace(/,\d\d$/, '') : '—') + '</b><span>Aguinaldo</span></div></div></div>';
 }
 
@@ -441,11 +449,11 @@ function vRecibos() {
   const fila = (t, i, d) => '<tr><td>' + t + '</td><td>' + (i ? pesos(i) : '—') + '</td><td>' + (d ? pesos(d) : '—') + '</td></tr>';
   return '<div class="top noimp" style="padding-bottom:16px"><h1>Recibos</h1></div><div class="cont' + (S.dir ? ' quieto' : '') + '">' +
     mesNav(L, r) +
-    '<div class="rc' + (S.dir ? ' ' + S.dir : '') + '"><div class="rc-top"><div><b>Recibo de retiro de excedentes</b><small>' + perTxt(r.periodo) + ' · ' + r.horas + ' h' + (r.fechaPago ? ' · pagado ' + r.fechaPago : '') + '</small></div>' +
+    '<div class="rc' + (S.dir ? ' ' + S.dir : '') + '"><div class="rc-top"><div><b>Recibo de retiro de excedentes</b><small>' + perTxt(r.periodo) + (r.horas ? ' · ' + r.horas + ' h' : '') + (r.fechaPago ? ' · pagado ' + r.fechaPago : '') + '</small></div>' +
     '<div style="text-align:right;font-size:11px;color:#AFC4DA">N°<b style="display:block;color:#fff;font-size:15px">' + (r.nro !== '' ? String(r.nro).padStart(4, '0') : '—') + '</b></div></div>' +
     '<table class="rc-t"><thead><tr><th>Concepto</th><th>Importe</th><th>Descuento</th></tr></thead><tbody>' +
-    fila('Anticipo de retiro de excedentes', r.anticipo, 0) + (r.sac ? fila('S.A.C. (aguinaldo)', r.sac, 0) : '') + (r.redondeo ? fila('Redondeo', r.redondeo, 0) : '') +
-    (r.monotributo ? fila('Monotributo', 0, r.monotributo) : '') + fila('Seguro', 0, r.seguro) + (r.adelanto ? fila('Adelanto', 0, r.adelanto) : '') +
+    (r.anticipo ? fila('Anticipo de retiro de excedentes', r.anticipo, 0) : '') + (r.sac ? fila('S.A.C. (aguinaldo)', r.sac, 0) : '') + (r.redondeo ? fila('Redondeo', r.redondeo, 0) : '') +
+    (r.monotributo ? fila('Monotributo', 0, r.monotributo) : '') + (r.seguro ? fila('Seguro', 0, r.seguro) : '') + (r.adelanto ? fila('Adelanto', 0, r.adelanto) : '') +
     '</tbody><tfoot><tr><td>Total</td><td>' + pesos(r.totalImporte) + '</td><td>' + pesos(r.totalDesc) + '</td></tr></tfoot></table>' +
     '<div class="rc-neto"><span>Neto a percibir</span><span data-cnt="' + r.neto + '" data-k="r' + r.periodo + '">' + pesos(r.neto) + '</span></div></div>' +
     '<button class="btn noimp" id="imprimir" style="display:flex;align-items:center;justify-content:center;gap:8px">' + svg('bajar', 20) + 'Descargar / imprimir</button>' +
