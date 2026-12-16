@@ -494,6 +494,8 @@ function vPerfil() {
   return '<div class="cont">' + vInstalar(false) + vAnio() +
     '<div class="card">' + dato('Nombre', p.nombre) + dato('DNI', p.dni) + dato('Categoría', p.categoria) + dato('Tarea', p.rol) +
     dato('Asociado desde', p.asociadoDesde) + dato('Antigüedad', p.antiguedad != null ? p.antiguedad + (p.antiguedad === 1 ? ' año' : ' años') : '') + '</div>' +
+    ((S.d.entregas || []).length ? '<div class="sec">Lo que recibiste</div><div class="card">' + S.d.entregas.slice().sort((x, y) => x.fecha < y.fecha ? 1 : -1)
+      .map(e => dato(esc(e.item), e.fecha.slice(8, 10) + '/' + e.fecha.slice(5, 7) + '/' + e.fecha.slice(0, 4))).join('') + '</div>' : '') +
     '<div class="sec">Mis talles</div><div class="card"><div class="talles">' +
     [['Remera', t.remera], ['Camisa', t.camisa], ['Campera', t.campera], ['Pantalón', t.pantalon], ['Calzado', t.calzado]].map(x => '<div><b>' + esc(x[1] || '—') + '</b><span>' + x[0] + '</span></div>').join('') +
     '</div><div class="chica" style="margin-top:10px">Si cambió algún talle, avisá en administración.</div></div>' +
@@ -593,13 +595,13 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PROMPT
 window.addEventListener('appinstalled', () => { PROMPT = null; guardar('mao_instalada', '1'); if (S.d) dibujar(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 function vInstalar(enInicio) {
-  if (instalada() || (enInicio && leer('mao_inst_no'))) return '';
+  if (instalada() || leer('mao_inst_no')) return '';
   const como = PROMPT ? '<button class="btn" id="instalar" style="margin-top:10px">Instalar</button>'
     : esIOS ? '<div class="chica" style="margin-top:4px">En Safari tocá <b>Compartir</b> (el cuadrado con la flecha) y después <b>Agregar a inicio</b>.</div>'
     : '<div class="chica" style="margin-top:4px">En el menú del navegador (⋮) elegí <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</div>';
   return '<div class="card fila" id="cardInst" style="align-items:flex-start"><span class="ico">' + svg('bajar') + '</span><div style="flex:1"><b>Tené el portal como app</b>' +
     '<div class="chica">Entrás con un toque desde la pantalla del celular.</div>' + como + '</div>' +
-    (enInicio ? '<button id="instNo" aria-label="No mostrar más" style="background:none;border:0;font-size:18px;color:var(--muted);cursor:pointer">✕</button>' : '') + '</div>';
+    '<button id="instNo" aria-label="No mostrar más" style="background:none;border:0;font-size:18px;color:var(--muted);cursor:pointer">✕</button></div>';
 }
 function eventosInstalar() {
   if ($('#instalar')) $('#instalar').onclick = async () => { PROMPT.prompt(); try { await PROMPT.userChoice; } catch (e) {} PROMPT = null; dibujar(); };
