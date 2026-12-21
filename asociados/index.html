@@ -260,8 +260,38 @@ async function entrar() {
 }
 async function salir(silencio) {
   if (!silencio && S.token) { try { await api('salir'); } catch (e) {} }
-  S.token = null; S.d = null; guardar('mao_token', null);
+  S.token = null; S.d = null; guardar('mao_token', null); guardar('mao_huella', null);
   vistaLogin();
+}
+
+/* ---------- HUELLA (bloqueo local del celular) ---------- */
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const deB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const azar = n => crypto.getRandomValues(new Uint8Array(n));
+async function huellaDisponible() {
+  try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { return false; }
+}
+async function activarHuella() {
+  const c = await navigator.credentials.create({ publicKey: { challenge: azar(32), rp: { name: 'Manos a la Obra' },
+    user: { id: azar(16), name: S.dni || 'asociado', displayName: (S.d && S.d.perfil.corto) || 'Asociado' },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, timeout: 60000 } });
+  guardar('mao_huella', b64(c.rawId));
+}
+async function pedirHuella() {
+  await navigator.credentials.get({ publicKey: { challenge: azar(32), allowCredentials: [{ type: 'public-key', id: deB64(leer('mao_huella')) }],
+    userVerification: 'required', timeout: 60000 } });
+}
+function vistaBloqueo(error, reintento) {
+  $('#app').innerHTML = '<div class="top" style="padding-bottom:28px"><img src="../assets/logo-coop.png" alt="" style="width:60px;height:60px;object-fit:contain;filter:brightness(0) invert(1);margin-bottom:8px">' +
+    '<h1>Manos a la Obra</h1><small>Portal de asociados</small></div><div class="cont" style="text-align:center">' +
+    (error ? '<div class="err" role="alert">' + esc(error) + '</div>' : '') +
+    '<button class="btn" id="hBtn" style="font-size:17px;padding:16px">🔒 Entrar con huella</button>' +
+    '<button class="btn sec2" id="hPin" style="margin-top:10px">Entrar con DNI y PIN</button></div>';
+  const probar = async avisar => { try { await pedirHuella(); cargar(); } catch (e) { if (avisar) vistaBloqueo('No se pudo leer la huella. Probá de nuevo.', true); } };
+  $('#hBtn').onclick = () => probar(true);
+  $('#hPin').onclick = () => salir(true);
+  if (!error && !reintento) probar(false);
 }
 
 /* ---------- APP ---------- */
@@ -508,11 +538,17 @@ function vPerfil() {
     '<div class="sec">Seguridad</div><div class="card" style="display:flex;flex-direction:column;gap:10px">' +
     '<label class="f">PIN actual<input id="pAct" inputmode="numeric" type="password" maxlength="4" autocomplete="current-password"></label>' +
     '<label class="f">PIN nuevo (4 números)<input id="pNue" inputmode="numeric" type="password" maxlength="4" autocomplete="new-password"></label>' +
-    '<div id="pMsg"></div><button class="btn" id="pBtn">Cambiar PIN</button></div>' +
+    '<div id="pMsg"></div><button class="btn" id="pBtn">Cambiar PIN</button>' +
+    '<label id="hFila" style="display:none;align-items:center;gap:10px;margin-top:6px"><input type="checkbox" id="hChk"' + (leer('mao_huella') ? ' checked' : '') + '> Pedir huella o Face ID al entrar</label></div>' +
     '<button class="btn sec2" id="salir">Cerrar sesión</button></div>';
 }
 function eventosPerfil() {
   $('#salir').onclick = () => salir();
+  huellaDisponible().then(ok => { if (ok && $('#hFila')) $('#hFila').style.display = 'flex'; });
+  $('#hChk').onchange = async e => {
+    if (!e.target.checked) return guardar('mao_huella', null);
+    try { await activarHuella(); } catch (err) { e.target.checked = false; }
+  };
   $('#pBtn').onclick = async () => {
     const m = $('#pMsg'); m.innerHTML = '';
     cargando(true);
@@ -616,7 +652,7 @@ function eventosInstalar() {
 
 S.token = leer('mao_token');
 S.dni = leer('mao_dni') || '';
-if (S.token) cargar(); else vistaLogin();
+if (S.token && leer('mao_huella')) vistaBloqueo(); else if (S.token) cargar(); else vistaLogin();
 </script>
 </body>
 </html>
