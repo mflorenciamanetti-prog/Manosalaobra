@@ -500,6 +500,8 @@ function vPerfil() {
     dato('Asociado desde', p.asociadoDesde) + dato('Antigüedad', p.antiguedad != null ? p.antiguedad + (p.antiguedad === 1 ? ' año' : ' años') : '') + '</div>' +
     ((S.d.entregas || []).length ? '<div class="sec">Lo que recibiste</div><div class="card">' + S.d.entregas.slice().sort((x, y) => x.fecha < y.fecha ? 1 : -1)
       .map(e => dato(esc(e.item), e.fecha.slice(8, 10) + '/' + e.fecha.slice(5, 7) + '/' + e.fecha.slice(0, 4))).join('') + '</div>' : '') +
+    ((S.d.monotributo || []).length ? '<div class="sec">Comprobantes de monotributo</div><div class="card">' + S.d.monotributo.slice(0, 12)
+      .map(m => '<a class="dato" href="' + esc(m.link) + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span>' + esc(perTxt(m.periodo)) + '</span><b>Ver ›</b></a>').join('') + '</div>' : '') +
     '<div class="sec">Mis talles</div><div class="card"><div class="talles">' +
     [['Remera', t.remera], ['Camisa', t.camisa], ['Campera', t.campera], ['Pantalón', t.pantalon], ['Calzado', t.calzado]].map(x => '<div><b>' + esc(x[1] || '—') + '</b><span>' + x[0] + '</span></div>').join('') +
     '</div><div class="chica" style="margin-top:10px">Si cambió algún talle, avisá en administración.</div></div>' +
