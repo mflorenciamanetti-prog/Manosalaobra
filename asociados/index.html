@@ -363,7 +363,7 @@ function vInicio() {
 
 const CAL_T = { 'Servicio': ['#DDF1E5', '#1E6B42', 3], 'Licencia médica': ['#EFE5FB', '#6B3FA0', 2], 'Licencia especial': ['#E0F2F2', '#1F7A7A', 2],
   'Falta justificada': ['#FFEFD6', '#8A4B06', 2], 'Falta sin justificar': ['#E9EDF2', '#4A5868', 2], 'Vacaciones': ['#DCEBFA', '#185FA5', 1], 'Feriado': ['#FBE3E3', '#9B2C2C', 0],
-  'Permiso / trámite': ['#FBE4F1', '#A3246B', 2.5], 'Cobro': ['#FFF3C4', '#8A6A00', 1.6], 'Entrega': ['#E3F3EA', '#1E6B42', 1.5] };
+  'Permiso / trámite': ['#FBE4F1', '#A3246B', 2.5], 'Horas extras': ['#E3ECFD', '#1D4ED8', 2.2], 'Cobro': ['#FFF3C4', '#8A6A00', 1.6], 'Entrega': ['#E3F3EA', '#1E6B42', 1.5] };
 function vAlmanaque() {
   const c = S.d.cal; if (!c) return '';
   const h = new Date(), off = S.calMes || 0, base = new Date(h.getFullYear(), h.getMonth() + off, 1);
@@ -537,7 +537,10 @@ function vRecibos() {
     '</tbody><tfoot><tr><td>Total</td><td>' + pesos(r.totalImporte) + '</td><td>' + pesos(r.totalDesc) + '</td></tr></tfoot></table>' +
     '<div class="rc-neto"><span>Neto a percibir</span><span data-cnt="' + r.neto + '" data-k="r' + r.periodo + '">' + pesos(r.neto) + '</span></div></div>' +
     (r.hsExtra > 0 ? '<div class="card fila noimp"><span class="ico">' + svg('reloj') + '</span><div><b>Este mes incluye ' + r.hsExtra + (r.hsExtra === 1 ? ' hora extra' : ' horas extras') + '</b>' +
-      (r.extras > 0 ? '<div class="chica">Suman ' + pesos(r.extras) + ' dentro del anticipo.</div>' : '') + '</div></div>' : '') +
+      (r.extras > 0 ? '<div class="chica">Suman ' + pesos(r.extras) + ' dentro del anticipo.</div>' : '') +
+      ((S.d.cal || {}).eventos || []).filter(e => e.tipo === 'Horas extras' && e.desde.slice(0, 7) === r.periodo).sort((a, b) => a.desde < b.desde ? -1 : 1)
+        .map(e => '<div class="chica" style="margin-top:2px">• ' + e.desde.slice(8, 10) + '/' + e.desde.slice(5, 7) + (e.hasta !== e.desde ? ' al ' + e.hasta.slice(8, 10) + '/' + e.hasta.slice(5, 7) : '') +
+          (e.hd ? ' de ' + e.hd.replace(/^0/, '').replace(':00', '') + ' a ' + (e.hh || '').replace(/^0/, '').replace(':00', '') + ' h' : '') + (e.motivo ? ' · ' + esc(e.motivo) : '') + '</div>').join('') + '</div></div>' : '') +
     (S.d.monotributo || []).filter(m => !esSAC(r.periodo) && m.periodo === mesPago(r)).map(m => '<a class="btn sec2 noimp" href="' + esc(m.link) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none">' + svg('doc', 20) + 'Ver comprobante de monotributo</a>').join('') +
     '<button class="btn noimp" id="imprimir" style="display:flex;align-items:center;justify-content:center;gap:8px">' + svg('bajar', 20) + 'Descargar / imprimir</button>' +
     '<div class="chica noimp" style="text-align:center">Si algo no coincide, consultá en administración.</div></div>';
