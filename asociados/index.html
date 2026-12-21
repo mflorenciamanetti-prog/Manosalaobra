@@ -328,7 +328,7 @@ function dibujar() {
     catch (e) { b.disabled = false; toast(e.message); }
   });
   if (t === 'certs') eventosCerts();
-  if (t === 'inicio') { activarSwipe(); eventosCal(); }
+  if (t === 'inicio') { activarSwipe(); eventosCal(); document.querySelectorAll('[data-ics]').forEach(b => b.onclick = () => bajarIcs(permisosProximos()[+b.dataset.ics])); }
   document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; S.recibo = 0; dibujar(); window.scrollTo(0, 0); });
   document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { S.tab = 'recibos'; S.recibo = +b.dataset.ir; dibujar(); window.scrollTo(0, 0); });
   if (t === 'recibos') eventosRecibos();
@@ -350,6 +350,7 @@ function vInicio() {
         '<div style="margin-top:4px;white-space:pre-line">' + esc(n.texto) + '</div><div class="chica" style="font-size:12px;margin-top:4px">' + n.fecha + '</div>' +
         (n.leida ? '<div class="chica" style="margin-top:8px">✓ Leída</div>' : '<button class="leido" data-leida="' + esc(n.id) + '">Leído</button>') + '</div></div>'; }).join('') +
     vCaja() +
+    vPermisos() +
     vAlmanaque() +
     vInstalar(true) +
     vCumples(d) +
@@ -362,7 +363,7 @@ function vInicio() {
 
 const CAL_T = { 'Servicio': ['#DDF1E5', '#1E6B42', 3], 'Licencia médica': ['#EFE5FB', '#6B3FA0', 2], 'Licencia especial': ['#E0F2F2', '#1F7A7A', 2],
   'Falta justificada': ['#FFEFD6', '#8A4B06', 2], 'Falta sin justificar': ['#E9EDF2', '#4A5868', 2], 'Vacaciones': ['#DCEBFA', '#185FA5', 1], 'Feriado': ['#FBE3E3', '#9B2C2C', 0],
-  'Cobro': ['#FFF3C4', '#8A6A00', 1.6], 'Entrega': ['#E3F3EA', '#1E6B42', 1.5] };
+  'Permiso / trámite': ['#FBE4F1', '#A3246B', 2.5], 'Cobro': ['#FFF3C4', '#8A6A00', 1.6], 'Entrega': ['#E3F3EA', '#1E6B42', 1.5] };
 function vAlmanaque() {
   const c = S.d.cal; if (!c) return '';
   const h = new Date(), off = S.calMes || 0, base = new Date(h.getFullYear(), h.getMonth() + off, 1);
@@ -390,6 +391,35 @@ function vAlmanaque() {
 }
 function eventosCal() {
   document.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { S.calMes = (S.calMes || 0) + +b.dataset.cm; const c = $('#cardCal'); c.outerHTML = vAlmanaque(); $('#cardCal').style.animation = 'none'; eventosCal(); });
+}
+const isoHoy = (n = 0) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function permisosProximos() {
+  const ahora = new Date(), hhmm = String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0');
+  return ((S.d.cal || {}).eventos || []).filter(e => e.tipo === 'Permiso / trámite' && e.hasta >= isoHoy() && e.desde <= isoHoy(7)
+    && !(e.desde === isoHoy() && e.desde === e.hasta && (e.hh || e.hd) && (e.hh || e.hd) < hhmm)).sort((a, b) => a.desde < b.desde ? -1 : 1);
+}
+function vPermisos() {
+  const L = permisosProximos(); if (!L.length) return '';
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const cuando = e => e.desde <= isoHoy() ? 'Hoy' : e.desde === isoHoy(1) ? 'Mañana' : 'El ' + DIAS[new Date(e.desde + 'T00:00').getDay()] + ' ' + e.desde.slice(8, 10) + '/' + e.desde.slice(5, 7);
+  return L.map((e, i) => '<div class="card fila" style="border-color:#F2C2DE;background:#FFF7FB"><span class="ico" style="background:#FBE4F1;color:#A3246B">' + svg('reloj') + '</span><div style="flex:1">' +
+    '<b>' + cuando(e) + ': ' + esc(e.motivo || 'Permiso / trámite') + '</b><div class="chica">' + (e.hd ? 'De ' + e.hd + (e.hh ? ' a ' + e.hh : '') + ' h' : 'Todo el día') + '</div>' +
+    '<button class="link" data-ics="' + i + '" style="background:none;border:0;padding:0;margin-top:6px;font:inherit;color:#A3246B;font-weight:600;cursor:pointer">+ Agregar a mi calendario</button></div></div>').join('');
+}
+function bajarIcs(e) {
+  const f = s => s.replace(/-/g, ''), t = s => s.replace(':', '') + '00', sig = s => { const d = new Date(s + 'T00:00'); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };
+  const txt = s => String(s).replace(/[,;\\]/g, m => '\\' + m);
+  const ini = e.hd ? 'DTSTART:' + f(e.desde) + 'T' + t(e.hd) : 'DTSTART;VALUE=DATE:' + f(e.desde);
+  const fin = e.hd ? 'DTEND:' + f(e.hasta) + 'T' + t(e.hh || e.hd) : 'DTEND;VALUE=DATE:' + f(sig(e.hasta));
+  const alarma = (tr, d) => ['BEGIN:VALARM', 'TRIGGER:' + tr, 'ACTION:DISPLAY', 'DESCRIPTION:' + txt(d), 'END:VALARM'];
+  const nom = e.motivo || 'Permiso / trámite';
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Manos a la Obra//Portal//ES', 'BEGIN:VEVENT', 'UID:' + Date.now() + '@manosalaobracoop.com',
+    'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', ini, fin, 'SUMMARY:' + txt(nom),
+    'DESCRIPTION:' + txt('Permiso cargado por la cooperativa Manos a la Obra'),
+    ...alarma(e.hd ? '-P1D' : '-PT15H', 'Mañana: ' + nom), ...alarma(e.hd ? '-PT1H' : 'PT8H', 'Hoy: ' + nom), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  a.download = 'permiso-' + e.desde + '.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 function vCaja() {
   const e = (S.d.entregas || []).filter(x => /caja/i.test(x.item) && (new Date() - new Date(x.fecha + 'T00:00')) < 45 * 864e5)[0];
