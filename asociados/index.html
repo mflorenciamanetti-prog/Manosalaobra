@@ -178,6 +178,8 @@ const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&a
 const pesos = n => '$' + Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const esSAC = p => /-SAC$/.test(p);
+const mesPago = r => { const f = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(r.fechaPago || ''); if (f) return f[3] + '-' + f[2]; const y = +r.periodo.slice(0, 4), m = +r.periodo.slice(5, 7); return m === 12 ? (y + 1) + '-01' : y + '-' + String(m + 1).padStart(2, '0'); };
+const recTxt = r => esSAC(r.periodo) ? perTxt(r.periodo) : perTxt(mesPago(r));
 const perTxt = p => esSAC(p) ? 'Aguinaldo ' + (+p.slice(5, 7) <= 6 ? '1º' : '2º') + ' sem. ' + p.slice(0, 4) : MESES[+p.slice(5, 7) - 1] + ' ' + p.slice(0, 4);
 const perCorto = p => MESES[+p.slice(5, 7) - 1].slice(0, 3) + ' ' + p.slice(2, 4);
 const ico = {
@@ -339,7 +341,7 @@ function vInicio() {
   const hoyC = d.cumples.filter(c => c.dia === d.hoy.dia);
   const restoC = d.cumples.filter(c => c.dia !== d.hoy.dia);
   return '<div class="cont">' +
-    (r ? '<button class="card osc" data-ir="0" style="text-align:left;cursor:pointer;font:inherit;width:100%"><div class="et">Último recibo · ' + perTxt(r.periodo) + '</div><div class="monto" data-cnt="' + r.neto + '" data-k="i' + r.periodo + '">' + pesos(r.neto) + '</div><span class="link">Ver recibo →</span></button>'
+    (r ? '<button class="card osc" data-ir="0" style="text-align:left;cursor:pointer;font:inherit;width:100%"><div class="et">Último recibo · ' + recTxt(r) + '</div><div class="monto" data-cnt="' + r.neto + '" data-k="i' + r.periodo + '">' + pesos(r.neto) + '</div><span class="link">Ver recibo →</span></button>'
        : '<div class="card"><div class="et">Recibos</div><div class="chica" style="margin-top:4px">Todavía no hay recibos cargados.</div></div>') +
     (rm && rm.presentismo ? '<div class="card fila" style="background:var(--warnbg);border-color:#F3D6A4"><span class="ico w">' + svg('medalla') + '</span><div><b>Asistencia perfecta</b><div class="chica">' + perTxt(rm.periodo) + ' sin faltas. ¡Gracias!</div></div></div>' : '') +
     (rm && rm.hsExtra > 0 ? '<div class="card fila"><span class="ico">' + svg('reloj') + '</span><div><b>' + rm.hsExtra + ' horas extras</b><div class="chica">en ' + perTxt(rm.periodo) + '. ¡Gracias por el esfuerzo!</div></div></div>' : '') +
@@ -483,22 +485,25 @@ function vRecibos() {
   const fila = (t, i, d) => '<tr><td>' + t + '</td><td>' + (i ? pesos(i) : '—') + '</td><td>' + (d ? pesos(d) : '—') + '</td></tr>';
   return '<div class="top noimp" style="padding-bottom:16px"><h1>Recibos</h1></div><div class="cont' + (S.dir ? ' quieto' : '') + '">' +
     mesNav(L, r) +
-    '<div class="rc' + (S.dir ? ' ' + S.dir : '') + '"><div class="rc-top"><div><b>Recibo de retiro de excedentes</b><small>' + perTxt(r.periodo) + (r.horas ? ' · ' + r.horas + ' h' : '') + (r.fechaPago ? ' · pagado ' + r.fechaPago : '') + '</small></div>' +
+    '<div class="rc' + (S.dir ? ' ' + S.dir : '') + '"><div class="rc-top"><div><b>Recibo de retiro de excedentes</b><small>' + recTxt(r) + (r.horas ? ' · ' + r.horas + ' h' : '') + (r.fechaPago ? ' · pagado ' + r.fechaPago : '') + '</small></div>' +
     '<div style="text-align:right;font-size:11px;color:#AFC4DA">N°<b style="display:block;color:#fff;font-size:15px">' + (r.nro !== '' ? String(r.nro).padStart(4, '0') : '—') + '</b></div></div>' +
     '<table class="rc-t"><thead><tr><th>Concepto</th><th>Importe</th><th>Descuento</th></tr></thead><tbody>' +
     (r.anticipo ? fila('Anticipo de retiro de excedentes', r.anticipo, 0) : '') + (r.sac ? fila('S.A.C. (aguinaldo)', r.sac, 0) : '') + (r.redondeo ? fila('Redondeo', r.redondeo, 0) : '') +
     (r.monotributo ? fila('Monotributo', 0, r.monotributo) : '') + (r.seguro ? fila('Seguro', 0, r.seguro) : '') + (r.adelanto ? fila('Adelanto', 0, r.adelanto) : '') +
     '</tbody><tfoot><tr><td>Total</td><td>' + pesos(r.totalImporte) + '</td><td>' + pesos(r.totalDesc) + '</td></tr></tfoot></table>' +
     '<div class="rc-neto"><span>Neto a percibir</span><span data-cnt="' + r.neto + '" data-k="r' + r.periodo + '">' + pesos(r.neto) + '</span></div></div>' +
+    (r.hsExtra > 0 ? '<div class="card fila noimp"><span class="ico">' + svg('reloj') + '</span><div><b>Este mes incluye ' + r.hsExtra + (r.hsExtra === 1 ? ' hora extra' : ' horas extras') + '</b>' +
+      (r.extras > 0 ? '<div class="chica">Suman ' + pesos(r.extras) + ' dentro del anticipo.</div>' : '') + '</div></div>' : '') +
+    (S.d.monotributo || []).filter(m => !esSAC(r.periodo) && m.periodo === mesPago(r)).map(m => '<a class="btn sec2 noimp" href="' + esc(m.link) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none">' + svg('doc', 20) + 'Ver comprobante de monotributo</a>').join('') +
     '<button class="btn noimp" id="imprimir" style="display:flex;align-items:center;justify-content:center;gap:8px">' + svg('bajar', 20) + 'Descargar / imprimir</button>' +
     '<div class="chica noimp" style="text-align:center">Si algo no coincide, consultá en administración.</div></div>';
 }
 function mesNav(L, r) {
-  const i = L.indexOf(r), anios = [...new Set(L.map(x => x.periodo.slice(0, 4)))];
+  const i = L.indexOf(r), anio = x => esSAC(x.periodo) ? x.periodo.slice(0, 4) : mesPago(x).slice(0, 4), anios = [...new Set(L.map(anio))];
   return '<div class="mesnav noimp"><button data-nav="1" aria-label="Mes anterior"' + (i >= L.length - 1 ? ' disabled' : '') + '>‹</button>' +
-    '<div class="mes-sel"><b>' + perTxt(r.periodo) + ' ▾</b><small>Tocá para elegir otro mes</small>' +
+    '<div class="mes-sel"><b>' + recTxt(r) + ' ▾</b><small>Tocá para elegir otro mes</small>' +
     '<select id="mesSel" aria-label="Elegir mes">' + anios.map(a => '<optgroup label="' + a + '">' +
-      L.map((x, j) => x.periodo.slice(0, 4) === a ? '<option value="' + j + '"' + (j === i ? ' selected' : '') + '>' + perTxt(x.periodo) + '</option>' : '').join('') + '</optgroup>').join('') + '</select></div>' +
+      L.map((x, j) => anio(x) === a ? '<option value="' + j + '"' + (j === i ? ' selected' : '') + '>' + recTxt(x) + '</option>' : '').join('') + '</optgroup>').join('') + '</select></div>' +
     '<button data-nav="-1" aria-label="Mes siguiente"' + (i <= 0 ? ' disabled' : '') + '>›</button></div>';
 }
 function eventosRecibos() {
@@ -530,8 +535,6 @@ function vPerfil() {
     dato('Asociado desde', p.asociadoDesde) + dato('Antigüedad', p.antiguedad != null ? p.antiguedad + (p.antiguedad === 1 ? ' año' : ' años') : '') + '</div>' +
     ((S.d.entregas || []).length ? '<div class="sec">Lo que recibiste</div><div class="card">' + S.d.entregas.slice().sort((x, y) => x.fecha < y.fecha ? 1 : -1)
       .map(e => dato(esc(e.item), e.fecha.slice(8, 10) + '/' + e.fecha.slice(5, 7) + '/' + e.fecha.slice(0, 4))).join('') + '</div>' : '') +
-    ((S.d.monotributo || []).length ? '<div class="sec">Comprobantes de monotributo</div><div class="card">' + S.d.monotributo.slice(0, 12)
-      .map(m => '<a class="dato" href="' + esc(m.link) + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span>' + esc(perTxt(m.periodo)) + '</span><b>Ver ›</b></a>').join('') + '</div>' : '') +
     '<div class="sec">Mis talles</div><div class="card"><div class="talles">' +
     [['Remera', t.remera], ['Camisa', t.camisa], ['Campera', t.campera], ['Pantalón', t.pantalon], ['Calzado', t.calzado]].map(x => '<div><b>' + esc(x[1] || '—') + '</b><span>' + x[0] + '</span></div>').join('') +
     '</div><div class="chica" style="margin-top:10px">Si cambió algún talle, avisá en administración.</div></div>' +
