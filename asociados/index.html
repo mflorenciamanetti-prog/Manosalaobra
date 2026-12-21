@@ -337,11 +337,11 @@ function dibujar() {
 }
 
 function vInicio() {
-  const d = S.d, r = d.recibos[0], rm = d.recibos.find(x => !esSAC(x.periodo));
+  const d = S.d, g0 = grupos()[0], r = g0 && { periodo: g0.k, neto: g0.neto }, rm = d.recibos.find(x => !esSAC(x.periodo));
   const hoyC = d.cumples.filter(c => c.dia === d.hoy.dia);
   const restoC = d.cumples.filter(c => c.dia !== d.hoy.dia);
   return '<div class="cont">' +
-    (r ? '<button class="card osc" data-ir="0" style="text-align:left;cursor:pointer;font:inherit;width:100%"><div class="et">Último recibo · ' + recTxt(r) + '</div><div class="monto" data-cnt="' + r.neto + '" data-k="i' + r.periodo + '">' + pesos(r.neto) + '</div><span class="link">Ver recibo →</span></button>'
+    (r ? '<button class="card osc" data-ir="0" style="text-align:left;cursor:pointer;font:inherit;width:100%"><div class="et">Último cobro · ' + g0.txt + (g0.items.length > 1 ? ' · sueldo + aguinaldo' : '') + '</div><div class="monto" data-cnt="' + r.neto + '" data-k="i' + r.periodo + '">' + pesos(r.neto) + '</div><span class="link">Ver recibo →</span></button>'
        : '<div class="card"><div class="et">Recibos</div><div class="chica" style="margin-top:4px">Todavía no hay recibos cargados.</div></div>') +
     (rm && rm.presentismo ? '<div class="card fila" style="background:var(--warnbg);border-color:#F3D6A4"><span class="ico w">' + svg('medalla') + '</span><div><b>Asistencia perfecta</b><div class="chica">' + perTxt(rm.periodo) + ' sin faltas. ¡Gracias!</div></div></div>' : '') +
     (rm && rm.hsExtra > 0 ? '<div class="card fila"><span class="ico">' + svg('reloj') + '</span><div><b>' + rm.hsExtra + ' horas extras</b><div class="chica">en ' + perTxt(rm.periodo) + '. ¡Gracias por el esfuerzo!</div></div></div>' : '') +
@@ -522,14 +522,16 @@ function vAnio() {
     '<div><b>' + horas.toLocaleString('es-AR') + ' h</b><span>Horas trabajadas</span></div><div><b>' + (sac ? pesos(sac).replace(/,\d\d$/, '') : '—') + '</b><span>Aguinaldo</span></div></div></div>';
 }
 
-function vRecibos() {
-  const L = S.d.recibos;
-  if (!L.length) return '<div class="top"><h1>Recibos</h1></div><div class="cont"><div class="card vacio">Todavía no hay recibos cargados.</div></div>';
-  const r = L[S.recibo] || L[0];
+function grupos() {
+  const clave = r => esSAC(r.periodo) ? (mesPago(r) && r.fechaPago ? mesPago(r) : r.periodo.slice(0, 7)) : mesPago(r), m = {};
+  S.d.recibos.forEach(r => { const k = clave(r); (m[k] = m[k] || { k: k, items: [] }).items.push(r); });
+  return Object.keys(m).sort().reverse().map(k => { const g = m[k]; g.items.sort((x, y) => esSAC(x.periodo) - esSAC(y.periodo));
+    g.txt = g.items.every(x => esSAC(x.periodo)) ? perTxt(g.items[0].periodo) : perTxt(k); g.neto = g.items.reduce((t, x) => t + x.neto, 0); return g; });
+}
+function rcHtml(r, anim) {
   const fila = (t, i, d) => '<tr><td>' + t + '</td><td>' + (i ? pesos(i) : '—') + '</td><td>' + (d ? pesos(d) : '—') + '</td></tr>';
-  return '<div class="top noimp" style="padding-bottom:16px"><h1>Recibos</h1></div><div class="cont' + (S.dir ? ' quieto' : '') + '">' +
-    mesNav(L, r) +
-    '<div class="rc' + (S.dir ? ' ' + S.dir : '') + '"><div class="rc-top"><div><b>Recibo de retiro de excedentes</b><small>' + recTxt(r) + (r.horas ? ' · ' + r.horas + ' h' : '') + (r.fechaPago ? ' · pagado ' + r.fechaPago : '') + '</small></div>' +
+  const sac = esSAC(r.periodo);
+  return '<div class="rc' + (anim && S.dir ? ' ' + S.dir : '') + '"><div class="rc-top"><div><b>' + (sac ? 'Recibo de aguinaldo' : 'Recibo de retiro de excedentes') + '</b><small>' + recTxt(r) + (r.horas ? ' · ' + r.horas + ' h' : '') + (r.fechaPago ? ' · pagado ' + r.fechaPago : '') + '</small></div>' +
     '<div style="text-align:right;font-size:11px;color:#AFC4DA">N°<b style="display:block;color:#fff;font-size:15px">' + (r.nro !== '' ? String(r.nro).padStart(4, '0') : '—') + '</b></div></div>' +
     '<table class="rc-t"><thead><tr><th>Concepto</th><th>Importe</th><th>Descuento</th></tr></thead><tbody>' +
     (r.anticipo ? fila('Anticipo de retiro de excedentes', r.anticipo, 0) : '') + (r.sac ? fila('S.A.C. (aguinaldo)', r.sac, 0) : '') + (r.redondeo ? fila('Redondeo', r.redondeo, 0) : '') +
@@ -541,20 +543,29 @@ function vRecibos() {
       ((S.d.cal || {}).eventos || []).filter(e => e.tipo === 'Horas extras' && e.desde.slice(0, 7) === r.periodo).sort((a, b) => a.desde < b.desde ? -1 : 1)
         .map(e => '<div class="chica" style="margin-top:2px">• ' + e.desde.slice(8, 10) + '/' + e.desde.slice(5, 7) + (e.hasta !== e.desde ? ' al ' + e.hasta.slice(8, 10) + '/' + e.hasta.slice(5, 7) : '') +
           (e.hd ? ' de ' + e.hd.replace(/^0/, '').replace(':00', '') + ' a ' + (e.hh || '').replace(/^0/, '').replace(':00', '') + ' h' : '') + (e.motivo ? ' · ' + esc(e.motivo) : '') + '</div>').join('') + '</div></div>' : '') +
-    (S.d.monotributo || []).filter(m => !esSAC(r.periodo) && m.periodo === mesPago(r)).map(m => '<a class="btn sec2 noimp" href="' + esc(m.link) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none">' + svg('doc', 20) + 'Ver comprobante de monotributo</a>').join('') +
+    (S.d.monotributo || []).filter(m => !sac && m.periodo === mesPago(r)).map(m => '<a class="btn sec2 noimp" href="' + esc(m.link) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none">' + svg('doc', 20) + 'Ver comprobante de monotributo</a>').join('');
+}
+function vRecibos() {
+  const G = grupos();
+  if (!G.length) return '<div class="top"><h1>Recibos</h1></div><div class="cont"><div class="card vacio">Todavía no hay recibos cargados.</div></div>';
+  const g = G[S.recibo] || G[0];
+  return '<div class="top noimp" style="padding-bottom:16px"><h1>Recibos</h1></div><div class="cont' + (S.dir ? ' quieto' : '') + '">' +
+    mesNav(G, g) +
+    (g.items.length > 1 ? '<div class="chica noimp" style="text-align:center;margin:-4px 0 2px">Este mes cobraste ' + g.items.length + ' recibos · total ' + pesos(g.neto) + '</div>' : '') +
+    g.items.map((r, i) => rcHtml(r, i === 0)).join('') +
     '<button class="btn noimp" id="imprimir" style="display:flex;align-items:center;justify-content:center;gap:8px">' + svg('bajar', 20) + 'Descargar / imprimir</button>' +
     '<div class="chica noimp" style="text-align:center">Si algo no coincide, consultá en administración.</div></div>';
 }
-function mesNav(L, r) {
-  const i = L.indexOf(r), anio = x => esSAC(x.periodo) ? x.periodo.slice(0, 4) : mesPago(x).slice(0, 4), anios = [...new Set(L.map(anio))];
-  return '<div class="mesnav noimp"><button data-nav="1" aria-label="Mes anterior"' + (i >= L.length - 1 ? ' disabled' : '') + '>‹</button>' +
-    '<div class="mes-sel"><b>' + recTxt(r) + ' ▾</b><small>Tocá para elegir otro mes</small>' +
+function mesNav(G, g) {
+  const i = G.indexOf(g), anios = [...new Set(G.map(x => x.k.slice(0, 4)))];
+  return '<div class="mesnav noimp"><button data-nav="1" aria-label="Mes anterior"' + (i >= G.length - 1 ? ' disabled' : '') + '>‹</button>' +
+    '<div class="mes-sel"><b>' + g.txt + ' ▾</b><small>Tocá para elegir otro mes</small>' +
     '<select id="mesSel" aria-label="Elegir mes">' + anios.map(a => '<optgroup label="' + a + '">' +
-      L.map((x, j) => anio(x) === a ? '<option value="' + j + '"' + (j === i ? ' selected' : '') + '>' + recTxt(x) + '</option>' : '').join('') + '</optgroup>').join('') + '</select></div>' +
+      G.map((x, j) => x.k.slice(0, 4) === a ? '<option value="' + j + '"' + (j === i ? ' selected' : '') + '>' + x.txt + (x.items.length > 1 ? ' (2 recibos)' : '') + '</option>' : '').join('') + '</optgroup>').join('') + '</select></div>' +
     '<button data-nav="-1" aria-label="Mes siguiente"' + (i <= 0 ? ' disabled' : '') + '>›</button></div>';
 }
 function eventosRecibos() {
-  const L = S.d.recibos, ir = i => { if (i < 0 || i >= L.length || i === S.recibo) return; S.dir = i > S.recibo ? 'desdeIzq' : 'desdeDer'; S.recibo = i; dibujar(); };
+  const L = grupos(), ir = i => { if (i < 0 || i >= L.length || i === S.recibo) return; S.dir = i > S.recibo ? 'desdeIzq' : 'desdeDer'; S.recibo = i; dibujar(); };
   S.dir = '';
   document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => ir(S.recibo + +b.dataset.nav));
   if ($('#mesSel')) $('#mesSel').onchange = e => ir(+e.target.value);
