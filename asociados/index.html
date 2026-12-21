@@ -393,8 +393,8 @@ function eventosCal() {
 }
 function vCaja() {
   const e = (S.d.entregas || []).filter(x => /caja/i.test(x.item) && (new Date() - new Date(x.fecha + 'T00:00')) < 45 * 864e5)[0];
-  if (!e) return '';
-  return '<div class="card fila caja"><img src="navidad/caja.webp" alt="" style="width:64px;flex:none;margin:-6px 0"><div><b>¡Ya recibiste tu caja navideña!</b><div class="chica">La retiraste el ' + e.fecha.slice(8, 10) + '/' + e.fecha.slice(5, 7) + '. ¡Felices fiestas de parte de la cope!</div></div></div>';
+  if (!e || leer('mao_caja_' + e.fecha)) return '';
+  return '<div class="card fila caja" id="cardCaja" data-f="' + esc(e.fecha) + '" style="touch-action:pan-y;user-select:none"><img src="navidad/caja.webp" alt="" style="width:64px;flex:none;margin:-6px 0" draggable="false"><div><b>¡Ya recibiste tu caja navideña!</b><div class="chica">La retiraste el ' + e.fecha.slice(8, 10) + '/' + e.fecha.slice(5, 7) + '. ¡Felices fiestas de parte de la cope!</div><div class="chica" style="opacity:.7;margin-top:2px">Deslizá para ocultar ↔</div></div></div>';
 }
 function ocultos() { try { return JSON.parse(leer('mao_cumples_' + new Date().toISOString().slice(0, 7)) || '[]'); } catch (e) { return []; } }
 function vCumples(d) {
@@ -412,6 +412,20 @@ function vCumples(d) {
     }).join('') + '</div>';
 }
 function activarSwipe() {
+  const caja = $('#cardCaja');
+  if (caja) {
+    let x0 = null, dx = 0;
+    caja.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; caja.setPointerCapture(e.pointerId); caja.style.transition = 'none'; });
+    caja.addEventListener('pointermove', e => { if (x0 === null) return; dx = e.clientX - x0; caja.style.transform = 'translateX(' + dx + 'px)'; caja.style.opacity = 1 - Math.min(Math.abs(dx) / 220, .8); });
+    const fin = () => {
+      if (x0 === null) return; x0 = null; caja.style.transition = 'transform .22s, opacity .22s';
+      if (Math.abs(dx) < 80) { caja.style.transform = ''; caja.style.opacity = ''; return; }
+      caja.style.transform = 'translateX(' + (dx > 0 ? 110 : -110) + '%)'; caja.style.opacity = '0';
+      guardar('mao_caja_' + caja.dataset.f, '1');
+      setTimeout(() => caja.remove(), 230);
+    };
+    caja.addEventListener('pointerup', fin); caja.addEventListener('pointercancel', fin);
+  }
   document.querySelectorAll('.cumple-f.sw').forEach(el => {
     let x0 = null, dx = 0;
     el.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
